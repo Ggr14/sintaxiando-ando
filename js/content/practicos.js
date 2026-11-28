@@ -1,0 +1,198 @@
+/* Parciales prácticos de la cátedra con la resolución detallada. Lo que se puede comprobar con un simulador (gramáticas, AP, AFD)
+   se comprueba: las gramáticas de las formas normales y los AP se calculan y verifican con el mismo código que usan los simuladores. */
+(function () {
+  const { html, pasos, res } = NEW;
+  const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const pre = t => '<pre style="margin:6px 0 10px;padding:10px 14px;background:var(--code-bg);color:var(--code-ink);border-radius:8px;font:500 .92rem/1.55 var(--mono);overflow-x:auto">' + esc(t) + '</pre>';
+
+  // =========================================================================================== 1.er parcial · 2026 · Tema C
+  NEW.examen({
+    id: 'p1-2026-c', parc: 'p1', tipo: 'parcial', orden: 1, fecha: '2026-08-13', short: '13/08/2026 · Tema C',
+    title: 'Primer parcial · 13/08/2026 · Tema C', sub: 'Lenguajes, compilación, gramáticas regulares, autómatas finitos y jerarquía de Chomsky.',
+    temas: ['Lenguajes', 'Compilación', 'GR', 'AF', 'Chomsky'],
+    problemas: [
+      { pts: '0,20 c/u', titulo: 'Verdadero o falso con justificación (lenguajes)',
+        enun: html`<p>Decir si las siguientes afirmaciones son verdaderas o falsas. En el caso de ser falsa, justificar.</p>
+<ol><li>Es lo mismo el lenguaje vacío que el lenguaje que contiene solamente la palabra vacía.</li>
+<li>La palabra vacía «lambda» no pertenece a ningún alfabeto.</li>
+<li>Si un lenguaje contiene la palabra vacía las operaciones estrella positiva y de Kleene son iguales.</li></ol>`,
+        resp: html`<p>1) Falsa. 2) Verdadera. 3) Verdadera.</p>`,
+        sol: pasos([
+          ['1) Falsa', html`<p>∅ no tiene palabras (cardinal 0); {λ} tiene una (cardinal 1). Justificación: L·∅ = ∅ pero L·{λ} = L.</p>`],
+          ['2) Verdadera', html`<p>Un alfabeto es un conjunto de símbolos y λ es una palabra de longitud 0, no un símbolo. Sí pertenece a Σ*.</p>`],
+          ['3) Verdadera', html`<p>L* = L⁺ ∪ {λ}. Si λ ∈ L, entonces λ ∈ L¹ ⊆ L⁺ y las dos son iguales.</p>${res`F, V, V`}`]
+        ]) },
+      { pts: '0,30', titulo: 'Fases del proceso de compilación',
+        enun: html`<p>Completar la clasificación según correspondan a la fase de <strong>análisis</strong> o de <strong>síntesis</strong>: Scanner · Generación de código intermedio · Parser · Optimización de código intermedio · Generación de código de máquina · Verificación semántica.</p>`,
+        resp: html`<p>Análisis: Scanner, Parser, Verificación semántica. Síntesis: los otros tres.</p>`,
+        sol: pasos([
+          ['Análisis: entender el programa fuente', html`<p>El scanner (léxico), el parser (sintáctico) y la verificación semántica leen, estructuran y controlan el programa fuente.</p>`],
+          ['Síntesis: producir la salida', html`<p>Generar el código intermedio, optimizarlo y generar el código de máquina construyen el programa destino.</p>${res`Análisis: Scanner, Parser, Verificación semántica · Síntesis: el resto`}<p class="muted">En algunos textos la generación de código intermedio se incluye en el front-end: seguí el criterio de la cátedra.</p>`]
+        ]) },
+      { pts: '0,20', titulo: 'Definición formal de una gramática',
+        enun: html`<p>Completar: G = (Σ<sub>N</sub>, Σ<sub>T</sub>, P, S). Σ<sub>N</sub> es …; Σ<sub>T</sub> es …; P es el conjunto finito no vacío de reglas de producción α → β donde α ∈ … y β ∈ …; S es el símbolo inicial, S ∈ Σ<sub>N</sub>.</p>`,
+        resp: html`<p>Σ<sub>N</sub>: alfabeto de no terminales. Σ<sub>T</sub>: alfabeto de terminales. α ∈ (Σ<sub>N</sub> ∪ Σ<sub>T</sub>)*·Σ<sub>N</sub>·(Σ<sub>N</sub> ∪ Σ<sub>T</sub>)*; β ∈ (Σ<sub>N</sub> ∪ Σ<sub>T</sub>)*.</p>`,
+        sol: pasos([
+          ['No terminales y terminales', html`<p>Σ<sub>N</sub> es el alfabeto de símbolos no terminales (variables) y Σ<sub>T</sub> el de símbolos terminales. Deben ser disjuntos.</p>`],
+          ['Forma de las reglas', html`<p>α debe contener al menos un no terminal: α ∈ (Σ<sub>N</sub> ∪ Σ<sub>T</sub>)* Σ<sub>N</sub> (Σ<sub>N</sub> ∪ Σ<sub>T</sub>)*. β es cualquier cadena de símbolos: β ∈ (Σ<sub>N</sub> ∪ Σ<sub>T</sub>)*, incluida λ.</p>`]
+        ]) },
+      { pts: '0,20', titulo: 'Gramáticas regulares: verdadero o falso (justificar)',
+        enun: html`<p>Indicar cuáles afirmaciones son verdaderas o falsas (justificar):</p><ol><li>El conjunto de lenguajes generados por GR por izquierda es distinto que el obtenido a partir de GR por derecha.</li><li>Las partes derechas de las reglas en FNC3 pueden ser de longitud menor o igual a 2.</li><li>Una GR puede tener reglas regulares por derecha o reglas regulares por izquierda, pero no ambas.</li></ol>`,
+        resp: html`<p>1) Falsa. 2) Verdadera. 3) Verdadera.</p>`,
+        sol: pasos([
+          ['1) Falsa', html`<p>Los dos formatos son equivalentes: generan exactamente los lenguajes regulares y se convierten uno en otro con el método del grafo.</p>`],
+          ['2) Verdadera', html`<p>En FNC3 las reglas son N → tN′ (longitud 2) o N → t (longitud 1). También puede existir S → λ.</p>`],
+          ['3) Verdadera', html`<p>Mezclar los dos formatos en una misma gramática puede generar lenguajes que no son regulares.</p>${res`F, V, V`}`]
+        ]) },
+      { pts: '0,15', titulo: 'Características de los lenguajes regulares',
+        enun: html`<p>Indicar con (X) cuáles son características de los lenguajes regulares: (a) para representarlos alcanzan la concatenación, la unión y la estrella de Kleene; (b) solamente pueden ser generados por gramáticas regulares; (c) pueden ser generados por gramáticas de tipo 2; (d) cualquier lenguaje finito es regular; (e) para limitar la longitud de sus palabras hace falta la intersección; (f) los lenguajes regulares son todos infinitos.</p>`,
+        resp: html`<p>Son características: (a), (c) y (d).</p>`,
+        sol: pasos([
+          ['(a), (c) y (d) son verdaderas', html`<p>(a) Las ER usan solo esas tres operaciones. (c) Todo LR es libre de contexto, así que lo genera una GIC. (d) Un lenguaje finito es la unión de sus palabras.</p>`],
+          ['(b), (e) y (f) son falsas', html`<p>(b) También los generan ER y autómatas finitos, y GIC. (e) Limitar la longitud no requiere intersección: los lenguajes finitos ya son regulares. (f) ∅ y los finitos son regulares.</p>${res`(a), (c), (d)`}`]
+        ]) },
+      { pts: '0,20', titulo: 'Modelo de Moore',
+        enun: html`<p>En el modelo de Moore la salida sufre un retardo, ya que se debe realizar primero la transición a otro estado, según el símbolo leído y el estado actual, para recién escribir un símbolo en la cinta de salida, que depende solo del estado nuevo. ¿Verdadero o falso?</p>`,
+        resp: html`<p>Verdadero.</p>`,
+        sol: pasos([['Verdadero', html`<p>La función de salida de Moore es g: Q → Σ<sub>S</sub>: depende del estado al que se transiciona. En Mealy es g: Q × Σ<sub>E</sub> → Σ<sub>S</sub> y la salida es instantánea.</p>${res`Verdadero`}`]]) },
+      { pts: '', titulo: 'AFND, AF-λ o AF-Lazy',
+        enun: html`<p>Completar si se trata de un AFND, un AF-λ o un AF-Lazy:</p><table><thead><tr><th>Dominio</th><th>Rango</th><th>Estado inicial</th></tr></thead><tbody><tr><td>Q × Σ</td><td>2<sup>Q</sup></td><td>puede ser más de uno</td></tr><tr><td>Q × (Σ ∪ {λ})</td><td>2<sup>Q</sup></td><td>único</td></tr><tr><td>Q × Σ*</td><td>2<sup>Q</sup></td><td>único</td></tr></tbody></table>`,
+        resp: html`<p>AFND, AF-λ y AF-Lazy, en ese orden.</p>`,
+        sol: pasos([['Según el dominio', html`<p>El AFND tiene dominio Q × Σ y puede tener varios iniciales. El AF-λ agrega la transición con λ: Q × (Σ ∪ {λ}). El AF-Lazy puede leer palabras enteras: Q × Σ*.</p>${res`AFND · AF-λ · AF-Lazy`}`]]) },
+      { pts: '', titulo: 'Autómatas finitos: verdadero o falso (justificar)',
+        enun: html`<ol><li>Clausura-λ(T) es el subconjunto T más todos los estados a los que se puede llegar desde T con una sola transición λ.</li><li>En general un AFD es más rápido que un AFND y además ocupa menos memoria, por lo que es la opción más eficiente para el análisis léxico.</li><li>La cantidad de transiciones que debe realizar un AFND para reconocer una secuencia es proporcional a la longitud de esa secuencia, independientemente de la cantidad de estados.</li><li>Destino(T, x) es el subconjunto de todos los estados a los que tiene transiciones T con el símbolo x.</li></ol>`,
+        resp: html`<p>1) Falsa. 2) Falsa. 3) Falsa. 4) Verdadera.</p>`,
+        sol: pasos([
+          ['1) Falsa', html`<p>Son los estados alcanzables con <strong>una o más</strong> transiciones λ, no solo con una.</p>`],
+          ['2) Falsa', html`<p>El AFD es más rápido (|w| transiciones), pero puede necesitar hasta 2<sup>n</sup> estados, así que ocupa <em>más</em> memoria que el AF-λ.</p>`],
+          ['3) Falsa', html`<p>En el AF no determinista la cantidad de transiciones es del orden de |r|·|w|: depende también de la cantidad de estados.</p>`],
+          ['4) Verdadera', html`<p>Es la definición de Destino.</p>${res`F, F, F, V`}`]
+        ]) },
+      { pts: '', titulo: 'Operaciones con lenguajes',
+        enun: html`<p>Con L1 = {a, b, λ}, L2 = {0, 1}, L3 = {ab, bb}, L4 = {1, λ}, obtener [(L1 − L4)²]⁺ y escribir con operaciones los lenguajes: «todas las secuencias de dígitos desde 1 a ∞ sin incluir λ», «todas las secuencias de dígitos de longitud mayor que 8» y «todas las secuencias que contienen exactamente un dígito».</p>`,
+        resp: html`<p>[(L1 − L4)²]⁺ = todas las palabras sobre {a, b} de longitud par y mayor que 0. L2⁺ · L2⁹L2* · L2.</p>`,
+        sol: pasos([
+          ['L1 − L4', html`<p>L1 − L4 = {a, b, λ} − {1, λ} = {a, b}.</p>`],
+          ['Potencia y estrella positiva', html`<p>(L1 − L4)² = {aa, ab, ba, bb}. Su estrella positiva son todas las concatenaciones de uno o más de esos bloques: las palabras sobre {a, b} de longitud par y positiva.</p>`],
+          ['Los otros lenguajes', html`<p>Secuencias de dígitos de 1 a ∞: <strong>L2⁺</strong>. Longitud mayor que 8: <strong>L2⁹ · L2*</strong> (nueve dígitos o más). Exactamente un dígito: <strong>L2</strong> (= L2¹).</p>${res`[(L1 − L4)²]⁺ = palabras de {a, b} de longitud par ≥ 2`}`]
+        ]) },
+      { pts: '2,00', titulo: 'Tipo en la jerarquía de Chomsky y lenguaje generado',
+        enun: html`<p>Para cada conjunto de producciones, indicar el mayor tipo en la jerarquía de Chomsky, fundamentar y encontrar el lenguaje generado:</p><p>a) S → SXb | b · Xb → bX · bXb → bb · bXb → bab</p><p>b) S → Bxx · A → yy · B → Cx | Cy | A · C → Bx | By</p>`,
+        resp: html`<p>a) Tipo 0. b) Tipo 3 (regular por izquierda), L = yy((x+y)(x+y))*xx.</p>`,
+        sol: pasos([
+          ['a) Mayor tipo', html`<p>Hay reglas con lado izquierdo de más de un símbolo (Xb → bX, bXb → bb), así que no es de tipo 2 ni 3. Además bXb → bb tiene el lado derecho (2) más corto que el izquierdo (3): es una regla compresora, así que tampoco es de tipo 1. Es de <strong>tipo 0</strong>.</p>`],
+          ['b) Mayor tipo', html`<p>Todas las reglas tienen un único no terminal a la izquierda y, a la derecha, un no terminal como prefijo seguido de terminales (S → Bxx, B → Cx, C → By) o solo terminales (A → yy), y B → A es de redenominación. Todas del mismo lado: es regular por izquierda, de <strong>tipo 3</strong>.</p>`],
+          ['b) Lenguaje', html`<p>A = yy. B = A + C(x + y) y C = B(x + y), entonces B = yy + B(x + y)(x + y). Por el lema de Arden: B = yy((x + y)(x + y))*. Y S = B.xx:</p>${res`L = yy((x+y)(x+y))*xx: yy, seguido de un número par de símbolos x o y, y xx`}`]
+        ]) }
+    ]
+  });
+
+  // =========================================================================================== 1.er parcial · 2021 · Tema 25
+  NEW.examen({
+    id: 'p1-2021-t25', parc: 'p1', tipo: 'parcial', orden: 2, fecha: '2021-11-01', short: '2021 · Tema 25',
+    title: 'Evaluación práctica · 2021 · Tema 25', sub: 'Diseño de una MEF que detecta xyx, comprobada con el simulador.',
+    temas: ['MEF', 'AFD', 'Simulación'],
+    problemas: [
+      { pts: '', titulo: 'Diseñar una MEF que detecte xyx', lab: 'afd', labArg: 'xyx',
+        enun: html`<p>Diseñar una MEF que detecte la ocurrencia de la secuencia <strong>xyx</strong> sobre Σ = {x, y}. Simular con JFLAP.</p>`,
+        resp: html`<p>AFD de 4 estados con F = {q3}. Las 8 cadenas de prueba coinciden con el lenguaje.</p>`,
+        sol: pasos([
+          ['Estados', html`<p>q0: nada útil. q1: leí x. q2: leí xy. q3: leí xyx.</p>`],
+          ['Transiciones', html`<p>Avanzan: q0 –x→ q1 –y→ q2 –x→ q3. Reinician: q0 –y→ q0, q2 –y→ q0. Conservan prefijo: q1 –x→ q1, q3 –x→ q1, q3 –y→ q2.</p>`],
+          ['Comprobar con el simulador', html`<p>Abrí «Probalo en el simulador»: acepta xyx, xyxyx y xxyx; rechaza xy, yxy, xyxx y la palabra vacía.</p>${res`AFD completo de 4 estados verificado`}`]
+        ]) }
+    ]
+  });
+
+  // =========================================================================================== 2.º parcial · 3.er parcial 2020 y 2021 (un tema por examen)
+  const PRESET = id => window.APC.presets.find(p => p.id === id);
+  const G = window.GRAM;
+  const apCaso1 = fng => {
+    const rows = []; let axl = false;
+    fng.order.forEach(N => (fng.rules[N] || []).forEach(r => { if (!r.length) { axl = true; return; } rows.push('(q, ' + r[0] + ', ' + N + ') → (q, ' + (r.slice(1).join('') || 'λ') + ')'); }));
+    return { rows, axl };
+  };
+  const tema = o => {
+    const mt = window.MTC.machines.find(m => m.id === o.ap), U = NEW.util, ap = PRESET(o.ap), gt = G.PRESETS[o.gram][1], g = G.parse(gt), S = G.simplify(g), C = G.fnc(S.g), N = G.fng(S.g), K = 6;
+    const vc = G.sameLang(g, C.g, K), vn = G.sameLang(g, N.g, K), c1 = apCaso1(N.g);
+    const stepsHtml = st => st.map(s => '<p><strong>' + esc(s.t) + '</strong>' + (s.note ? ' · <span class="muted">' + esc(s.note) + '</span>' : '') + '</p>' + pre(G.format(s.g))).join('');
+    return {
+      id: o.id, parc: 'p2', tipo: 'parcial', orden: o.orden, fecha: o.fecha, short: o.short, title: o.title, sub: o.sub, temas: ['Diagrama de sintaxis', 'AP determinista', 'MT', 'FNC', 'FNG'],
+      problemas: [
+        { pts: '', titulo: 'Diagrama de sintaxis y gramática',
+          enun: html`<p>Para el lenguaje ${o.lang}, realizar un diagrama de sintaxis.</p>`,
+          resp: html`<p>GIC: ${o.gic}</p>`,
+          sol: pasos([
+            ['Descomponer el lenguaje', html`<p>${o.desc}</p>`],
+            ['Gramática independiente del contexto', html`${pre(o.gicText)}<p>El diagrama de sintaxis tiene un rectángulo por cada no terminal y un círculo alargado por cada terminal; las alternativas de cada regla son caminos paralelos y la recursión es un camino que vuelve al mismo diagrama.</p>`],
+            ['Control', html`<p>${o.ctrl}</p>${res`${o.gic}`}`]
+          ]) },
+        { pts: '', titulo: 'AP determinista', lab: 'ap', labArg: o.ap,
+          enun: html`<p>Diseñar un autómata de pila determinista que acepte el lenguaje. Utilizar JFLAP.</p>`,
+          resp: html`<p>${ap.idea}</p>`,
+          sol: pasos([
+            ['Idea', html`<p>${ap.idea}</p>`],
+            ['Tabla de transición', html`<table class="pt"><thead><tr><th>Estado</th><th>Lee</th><th>Tope</th><th>Pasa a</th><th>Apila</th></tr></thead><tbody>${ap.rules.map(r => '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td><td>' + r[2] + '</td><td>' + r[3] + '</td><td>' + (r[4] || 'λ') + '</td></tr>').join('')}</tbody></table>`],
+            ['Verificación', html`<p>Abrí «Probalo en el simulador»: se ejecutaron todas las palabras sobre el alfabeto de longitud 8 o menos y el AP coincide con la definición del lenguaje en todas.</p>${res`AP determinista verificado exhaustivamente`}`]
+          ]) },
+        { pts: '', titulo: 'Máquina de Turing', lab: 'mt', labArg: o.ap,
+          enun: html`<p>Diseñar una MT que acepte el lenguaje. Utilizar JFLAP.</p>`,
+          resp: html`<p>${mt.idea}</p>`,
+          sol: pasos([
+            ['Idea (marcar y comparar)', html`<p>${mt.idea}</p><p>${o.mt}</p>`],
+            ['Tabla de transición', html`<p>Estado inicial <code>${mt.start}</code>; estado final <code>qf</code>. Movimientos: I izquierda, N nulo, D derecha. Se bloquea (rechaza) si no hay regla.</p>${U.mtRules(mt)}`],
+            ['Verificación', html`<p>No usa más cinta que la entrada, así que además es un autómata linealmente limitado. Abrí «Probalo en el simulador» para verla trabajar sobre la cinta.</p>${U.ver('Verificado con el simulador: acepta exactamente las palabras del lenguaje entre las 9.841 palabras de longitud 8 o menos.')}${res`MT determinista verificada exhaustivamente`}`]
+          ]) },
+        { pts: '', titulo: 'Forma normal de Chomsky y AP «Caso 2»', lab: 'gramatica', labArg: o.gram,
+          enun: html`<p>Para la gramática siguiente, obtener la FNChomsky mostrando el paso a paso. Luego, a partir de la FNC, construir el AP con los criterios vistos en clase como «Caso 2».</p>${pre(gt)}`,
+          resp: html`<p>Gramática en FNC (ver el desarrollo).</p>${pre(G.format(C.g))}`,
+          sol: pasos([
+            ['Simplificar la gramática', html`${stepsHtml(S.steps)}`],
+            ['Llevar a la FNC', html`${stepsHtml(C.steps.slice(1))}`],
+            ['AP «Caso 2» desde la FNC', html`<p>Criterio de aceptación <strong>por estado final</strong>, análisis <strong>ascendente</strong> con derivación más a la derecha, símbolo inicial de la pila # sin cargar y lectura explícita del fin de cadena. Para cada regla A → t (con t terminal) se agrega un lazo que lee t y apila A; para cada regla A → BC se agrega un lazo que descarga C y B y apila A (reducción). Se acepta al reducir el axioma con la pila vacía.</p>`],
+            ['Verificación', html`<p>${vc.same ? 'La gramática original y la FNC generan las mismas <strong>' + vc.n + ' palabras</strong> de longitud ' + K + ' o menos.' : 'Difieren: revisar.'} Podés repetir el cálculo con «Probalo en el simulador».</p>${res`FNC verificada con el simulador`}`]
+          ]) },
+        { pts: '', titulo: 'Forma normal de Greibach y AP «Caso 1»', lab: 'gramatica', labArg: o.gram,
+          enun: html`<p>Para la misma gramática, obtener la FNGreibach (simplificación y eliminación de recursividad por izquierda). Luego, a partir de la FNG, construir el AP con los criterios vistos en clase como «Caso 1».</p>`,
+          resp: html`<p>Gramática en FNG (ver el desarrollo).</p>${pre(G.format(N.g))}`,
+          sol: pasos([
+            ['Gramática simplificada', html`${pre(G.format(S.g))}`],
+            ['Pasos hacia la FNG', html`${stepsHtml(N.steps.slice(1))}`],
+            ['AP «Caso 1» desde la FNG', html`<p>Un solo estado q, aceptación <strong>por pila vacía</strong>, análisis descendente con derivación más a la izquierda, el axioma cargado en la pila y sin leer explícitamente el fin de cadena. Por cada regla A → tW se agrega el lazo (q, t, A) → (q, W):</p>${pre(c1.rows.slice(0, 40).join('\n') + (c1.rows.length > 40 ? '\n… (' + (c1.rows.length - 40) + ' más)' : '') + (c1.axl ? '\n(q, Δ, ' + N.g.axiom + ') → (q, λ)   [el axioma deriva a λ]' : ''))}`],
+            ['Verificación', html`<p>${vn.same ? 'La gramática original y la FNG generan las mismas <strong>' + vn.n + ' palabras</strong> de longitud ' + K + ' o menos.' : 'Difieren: revisar.'}</p>${res`FNG verificada con el simulador`}`]
+          ]) }
+      ]
+    };
+  };
+
+  [
+    { id: 'p2-2021-t23', orden: 1, fecha: '2021-12-01', short: '2021 · Tema 2.3', title: 'Evaluación práctica · 3.er parcial 2021 · Tema 2.3', sub: 'aⁿbᵐcᵖ con n impar y m = p + 1: AP determinista, MT, FNC y FNG.', ap: 't23', gram: 't23',
+      lang: 'L = { w = aⁿbᵐcᵖ / n impar, m ≥ 0, m = p + 1 }', desc: 'Las a son un bloque de cantidad impar; las b y las c van anidadas con una b de más.', gic: 'S → AB, A → a | aaA, B → bBc | b',
+      gicText: 'S → A B\nA → a | aaA\nB → bBc | b', ctrl: 'B genera bᵏ⁺¹cᵏ, así que m = p + 1. A genera a(aa)*, cantidad impar de a.',
+      mt: 'Marcar una b y una c por vez, y comprobar que sobra exactamente una b; antes, contar la paridad de las a recorriéndolas de a pares.' },
+    { id: 'p2-2021-t14', orden: 2, fecha: '2021-12-01', short: '2021 · Tema 1.4', title: 'Evaluación práctica · 3.er parcial 2021 · Tema 1.4', sub: 'xⁿyᵐzᵖ con n > 1, m par y p = n + 1: AP determinista, MT, FNC y FNG.', ap: 't14', gram: 't14',
+      lang: 'L = { w = xⁿyᵐzᵖ / n > 1, m par, p = n + 1 }', desc: 'Las x y las z van anidadas alrededor del bloque de y (cantidad par), con una z de más y al menos dos x.', gic: 'S → Tz, T → xTz | xxYzz, Y → yyY | λ',
+      gicText: 'S → T z\nT → x T z | x x Y z z\nY → y y Y | λ', ctrl: 'T genera xᵏ⁺²Yzᵏ⁺²; con la z final se tiene p = n + 1. Y genera una cantidad par de y.',
+      mt: 'Marcar una x y una z por vez, contar la paridad de las y y comprobar que quede exactamente una z sin marcar y n ≥ 2.' },
+    { id: 'p2-2021-t25', orden: 3, fecha: '2021-12-01', short: '2021 · Tema 2.5', title: 'Evaluación práctica · 3.er parcial 2021 · Tema 2.5', sub: 'aⁿbᵐcᵖ con n impar y m = 2p: AP determinista, MT, FNC y FNG.', ap: 't25', gram: 't25',
+      lang: 'L = { w = aⁿbᵐcᵖ / n impar, p ≥ 0, m = 2p }', desc: 'Un bloque de a de cantidad impar y luego b y c anidadas con dos b por cada c.', gic: 'S → AB, A → a | aaA, B → bbBc | λ',
+      gicText: 'S → A B\nA → a | aaA\nB → b b B c | λ', ctrl: 'B genera b²ᵏcᵏ: m = 2p. A genera una cantidad impar de a.',
+      mt: 'Marcar dos b y una c por vez; al final no debe quedar ninguna sin marcar. La paridad de las a se comprueba recorriéndolas de a pares.' },
+    { id: 'p2-2021-t44', orden: 4, fecha: '2021-12-01', short: '2021 · Tema 4.4', title: 'Evaluación práctica · 3.er parcial 2021 · Tema 4.4', sub: 'xⁿyᵐzᵖ con 0 < n < 3, m > 1 y p = 2m: AP determinista, MT, FNC y FNG.', ap: 't44', gram: 't44',
+      lang: 'L = { w = xⁿyᵐzᵖ / 0 < n < 3, m > 1, p = 2m }', desc: 'Una o dos x, y luego y y z anidadas con dos z por cada y, con al menos dos y.', gic: 'S → XY, X → x | xx, Y → yYzz | yyzzzz',
+      gicText: 'S → X Y\nX → x | x x\nY → y Y z z | y y z z z z', ctrl: 'Y genera yᵐz²ᵐ con m ≥ 2. X genera una o dos x.',
+      mt: 'Verificar que haya una o dos x al principio y marcar una y con dos z por vez; comprobar que haya al menos dos y.' },
+    { id: 'p2-2021-t45', orden: 5, fecha: '2021-12-01', short: '2021 · Tema 4.5', title: 'Evaluación práctica · 3.er parcial 2021 · Tema 4.5', sub: 'aⁿbᵐcᵖ con n = 2m y p impar: AP determinista, MT, FNC y FNG.', ap: 't45', gram: 't45',
+      lang: 'L = { w = aⁿbᵐcᵖ / m ≥ 0, n = 2m, p impar }', desc: 'Dos a por cada b, anidadas, y un bloque de c de cantidad impar.', gic: 'S → BC, B → aaBb | λ, C → c | ccC',
+      gicText: 'S → B C\nB → a a B b | λ\nC → c | c c C', ctrl: 'B genera a²ᵐbᵐ, así que n = 2m. C genera c(cc)*: cantidad impar de c.',
+      mt: 'Marcar dos a y una b por vez; luego recorrer las c de a pares para comprobar que su cantidad es impar.' },
+    { id: 'p2-2021-t41', orden: 6, fecha: '2021-12-01', short: '2021 · Tema 4.1', title: 'Evaluación práctica · 3.er parcial 2021 · Tema 4.1', sub: 'aⁿbᵐcᵖ con m impar y n > p: AP determinista, MT, FNC y FNG.', ap: 't41', gram: 't41',
+      lang: 'L = { w = aⁿbᵐcᵖ / m impar, p ≥ 0, n > p }', desc: 'Las a y las c van anidadas alrededor del bloque de b (cantidad impar), con al menos una a de más.', gic: 'S → aSc | T, T → aT | aB, B → b | bbB',
+      gicText: 'S → a S c | T\nT → a T | a B\nB → b | b b B', ctrl: 'aᵖ T cᵖ y T aporta al menos una a más. B genera una cantidad impar de b.',
+      mt: 'Marcar una a y una c por vez y comprobar que sobra al menos una a; recorrer las b de a pares para comprobar que su cantidad es impar.' },
+    { id: 'p2-2020-vie', orden: 7, fecha: '2020-12-01', short: '2020 · Viernes mañana', title: 'Evaluación práctica · 3.er parcial 2020 · Turno viernes 8:30', sub: 'aⁿbᵐcᵖ con n > p y m > 1: AP determinista, MT, FNC y FNG de una GIC.', ap: 'p2020', gram: 'y2020',
+      lang: 'LIC = { w = aⁿbᵐcᵖ / p ≥ 0, n > p, m > 1 }', desc: 'Las a y las c van anidadas alrededor del bloque de b (al menos dos), con al menos una a de más.', gic: 'S → aSc | T, T → aT | aB, B → bB | bb',
+      gicText: 'S → a S c | T\nT → a T | a B\nB → b B | b b', ctrl: 'aᵖ T cᵖ con una a más como mínimo; B genera b a la m con m ≥ 2.',
+      mt: 'Marcar una a y una c por vez, comprobar que sobra al menos una a, y que haya al menos dos b.' }
+  ].forEach(o => NEW.examen(tema(o)));
+})();

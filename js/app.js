@@ -182,7 +182,7 @@
     const last = store.last && byId[store.last];
     const nf = Object.keys(store.fail).filter(q => qById[q]).length;
     const door = (href, t, d, c, extra) => '<a class="door" style="--c:var(' + c + ')" href="' + href + '"><b>' + t + '</b><span>' + d + '</span>' + (extra ? '<small>' + extra + '</small>' : '') + '<i aria-hidden="true">' + ico('ar') + '</i></a>';
-    const pd = p => { const P = PARC[p], st = stats(ofParc(p)); return door('#/' + p, P.name, P.blurb, '--teo', st.read + ' de ' + st.lessons + ' lecciones leídas'); };
+    const pd = p => { const P = PARC[p], st = stats(ofParc(p)); return door('#/' + p, P.name, P.blurb, p === 'p1' ? '--compilacion' : '--gic', st.read + ' de ' + st.lessons + ' lecciones leídas'); };
     return '<section class="hero-e"><h1 class="big" aria-label="Sintaxiando"><span id="dvf" aria-hidden="true">Sintaxiando</span></h1><p class="dvr" id="dvr" aria-hidden="true"></p>' +
       '<p class="lead">Guía de estudio de Sintaxis y Semántica de los Lenguajes (UTN-FRT): la teoría de la cátedra, los parciales con la respuesta explicada y ' + nLabs() + ' simuladores. El título se arma aplicando reglas de una gramática; probá vos con <code>S → aSb | ab</code>.</p>' +
       '<div class="pg"><p class="form" id="pgf" aria-live="polite"></p><div class="row"><button type="button" class="btn" id="pg1">Aplicar S → aSb</button><button type="button" class="btn ghost" id="pg2">Aplicar S → ab</button><button type="button" class="btn ghost" id="pg0">Empezar de nuevo</button></div><p class="muted" id="pgm"></p></div>' +

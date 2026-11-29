@@ -178,6 +178,24 @@
   const nLabs = () => Object.keys(LABS).filter(k => !LABS[k].hidden).length;
   const nProb = () => TPS.reduce((a, t) => a + t.problemas.length, 0);
 
+  // Dibujos de ejemplo para la tarjeta del entorno de autómatas en el inicio
+  function featSvg(k) {
+    const nodes = [[80, 0], [260, 1], [440, 2]];
+    const E = { af: [['M106 80h108', 'a', 160, 70], ['M286 80h108', 'b', 340, 70], ['M95 54C80 0 135 0 120 54', 'b', 108, 8], ['M260 54C245 0 300 0 285 54', 'a', 272, 8]],
+      ap: [['M106 80h108', 'b,A,λ', 160, 70], ['M286 80h108', 'λ,Z,Z', 340, 70], ['M95 54C80 0 135 0 120 54', 'a,Z,AZ', 108, 8], ['M260 54C245 0 300 0 285 54', 'b,A,λ', 272, 8]],
+      mt: [['M106 80h108', '0/1,D', 160, 70], ['M286 80h108', '_/_,N', 340, 70], ['M95 54C80 0 135 0 120 54', '1/0,D', 108, 8], ['M260 54C245 0 300 0 285 54', '1/1,D', 272, 8]] }[k];
+    return '<svg class="fsvg" viewBox="0 -10 520 150" aria-hidden="true"><defs><marker id="fm' + k + '" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5 0 10z" fill="currentColor"/></marker></defs>' +
+      '<g class="fe" fill="none" stroke="currentColor" stroke-width="1.6" marker-end="url(#fm' + k + ')"><path d="M20 80h40"/>' + E.map(e => '<path d="' + e[0] + '"/>').join('') + '</g>' +
+      '<g class="fl">' + E.map(e => '<text x="' + e[2] + '" y="' + e[3] + '">' + e[1] + '</text>').join('') + '</g>' +
+      nodes.map(n => '<g class="fn"><circle cx="' + n[0] + '" cy="80" r="26"/>' + (n[1] === 2 ? '<circle cx="' + n[0] + '" cy="80" r="21"/>' : '') + '<text x="' + n[0] + '" y="85">q' + n[1] + '</text></g>').join('') + '</svg>';
+  }
+  function featCard() {
+    const M = [['Autómata finito', 'af', 'Dibujá un AFD, AFND o AF-λ', ['Probá cadenas y mirá el recorrido.', 'Pasá de AFND a AFD y minimizá.', 'Obtené la expresión regular.']],
+      ['Autómata de pila', 'ap', 'Armá un autómata con pila', ['Se ve la pila en cada paso.', 'Aceptación por estado final o pila vacía.', 'AP a partir de una gramática.']],
+      ['Máquina de Turing', 'mt', 'Programá una máquina de Turing', ['Una o varias cintas, a la vista.', 'Ejemplos de los TP ya cargados.', 'Ejecutá paso a paso o de corrido.']]];
+    return '<section class="feat" aria-label="Entorno de autómatas"><div class="feat-tabs" role="tablist">' + M.map((m, i) => '<button type="button" role="tab" data-ft="' + i + '" class="' + (i ? '' : 'on') + '" aria-selected="' + !i + '">' + m[0] + '</button>').join('') + '</div>' +
+      M.map((m, i) => '<div class="feat-body' + (i ? '' : ' on') + '" data-fb="' + i + '"><div><h2>' + m[2] + '</h2><ul>' + m[3].map(x => '<li>' + x + '</li>').join('') + '</ul><a class="btn" href="#/lab/editor">Abrir el entorno de autómatas</a></div><div class="feat-cv">' + featSvg(m[1]) + '</div></div>').join('') + '</section>';
+  }
   function home() {
     const last = store.last && byId[store.last];
     const nf = Object.keys(store.fail).filter(q => qById[q]).length;
@@ -187,7 +205,7 @@
       '<p class="lead">Guía de estudio de Sintaxis y Semántica de los Lenguajes (UTN-FRT): la teoría de la cátedra, los parciales con la respuesta explicada y ' + nLabs() + ' simuladores. El título se arma aplicando reglas de una gramática; probá vos con <code>S → aSb | ab</code>.</p>' +
       '<div class="pg"><p class="form" id="pgf" aria-live="polite"></p><div class="row"><button type="button" class="btn" id="pg1">Aplicar S → aSb</button><button type="button" class="btn ghost" id="pg2">Aplicar S → ab</button><button type="button" class="btn ghost" id="pg0">Empezar de nuevo</button></div><p class="muted" id="pgm"></p></div>' +
       (last || nf ? '<p class="resume-e">' + (last ? '<a href="#/leccion/' + last.id + '">Seguí donde dejaste: <b>' + last.title + '</b></a>' : '') + (nf ? '<a href="#/quiz/repaso">Repasá tus ' + nf + (nf === 1 ? ' pregunta fallada' : ' preguntas falladas') + '</a>' : '') + '</p>' : '') + '</section>' +
-      '<h2 class="sub">Por dónde empezar</h2><div class="doors">' + pd('p1') + pd('p2') +
+      featCard() + '<h2 class="sub">Por dónde empezar</h2><div class="doors">' + pd('p1') + pd('p2') +
       door('#/parciales/p1', 'Quizzes de la cátedra', 'Los quizzes de Moodle con la respuesta explicada.', '--qz') +
       door('#/examenes', 'Parciales: parte práctica resuelta', 'Exámenes de años anteriores resueltos paso a paso.', '--pra') +
       door('#/tps/p1', 'TP y laboratorios', 'Los enunciados de 2026 con la resolución de cada problema.', '--tp') +
@@ -209,6 +227,8 @@
       timer = setTimeout(step, i > T.length ? 400 : 230);
     };
     if (still) { f.textContent = T; f.classList.add('done'); r.textContent = ''; } else step();
+    const fb = document.querySelector('.feat');
+    if (fb) fb.querySelector('.feat-tabs').onclick = e => { const b = e.target.closest('[data-ft]'); if (!b) return; fb.querySelectorAll('[data-ft]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-selected', String(x === b)); }); fb.querySelectorAll('[data-fb]').forEach(x => x.classList.toggle('on', x.dataset.fb === b.dataset.ft)); };
     let form = 'S';
     const pf = document.getElementById('pgf'), pm = document.getElementById('pgm'), b1 = document.getElementById('pg1'), b2 = document.getElementById('pg2');
     const sup = n => String(n).replace(/\d/g, d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);

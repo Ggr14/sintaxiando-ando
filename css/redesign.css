@@ -192,3 +192,56 @@ body.side-open .bnav { z-index: 10; }
 .ptl-stop .plan-list li .dot { background: var(--accent); }
 .sn-i .si { color: inherit; }
 :root, :root[data-theme="dark"], :root:not([data-theme="light"]) { --tps: var(--tp); }
+
+/* ---------- Entorno de autómatas: herramientas junto al lienzo y panel con pestañas ---------- */
+.ed-bar { gap: 8px; }
+.ed-bar select { min-height: 44px; border-radius: 10px; background-color: var(--surface-2); font: 600 .9rem var(--sans); }
+.ed-bar #ed-model, .ed-bar #ed-ex { flex: 1 1 150px; }
+.ed-cvwrap { position: relative; display: flex; flex-direction: column; gap: 8px; }
+.ed-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; order: -1; }
+.ed-tools .seg { display: inline-flex; flex-wrap: nowrap; background: var(--surface-2); border: 0; border-radius: 12px; padding: 4px; gap: 2px; overflow: visible; }
+.ed-tools .seg button { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 12px; border-radius: 9px; color: var(--ink-2); font: 700 .86rem var(--sans); }
+.ed-tools .seg button:hover:not(.on) { color: var(--ink); }
+.ed-tools .seg button.on { background: var(--teo); color: var(--on-c); }
+#ed-undo { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; }
+.ed-ic { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.ed-svg { background-color: var(--bg); background-image: radial-gradient(color-mix(in srgb, var(--ink-2) 22%, transparent) 1px, transparent 1px); background-size: 20px 20px; border-radius: 12px; }
+.ed-side { gap: 12px; }
+.ed-tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
+.ed-tabs button { border: 0; background: none; color: var(--ink-2); font: 700 .92rem var(--sans); padding: 11px 14px; min-height: 44px; cursor: pointer; border-bottom: 3px solid transparent; white-space: nowrap; }
+.ed-tabs button.on { color: var(--ink); border-bottom-color: var(--teo); }
+.ed-side > details.ed-box { display: none; border: 0; background: none; padding: 4px 0 0; }
+.ed-side > details.ed-box.tab-on { display: block; }
+.ed-side > details.ed-box > summary { display: none; }
+.ed-side input.afd-in { min-height: 44px; border-radius: 9px; font-size: 1rem; }
+.ed-side .btn.sm { min-height: 44px; padding: 0 16px; }
+/* móvil: píldora flotante sobre el lienzo y panel como hoja inferior */
+@media (max-width: 759px) {
+  .ed-cvwrap { padding-bottom: 0; }
+  .ed-tools { order: 1; align-self: center; flex-wrap: nowrap; gap: 2px; background: var(--surface); border: 1px solid var(--line); border-radius: 99px; padding: 4px; box-shadow: 0 8px 24px rgba(0, 0, 0, .3); position: sticky; bottom: calc(var(--bnav-h) + 10px); z-index: 2; }
+  .ed-tools .seg { padding: 0; background: none; gap: 2px; }
+  .ed-tools .seg button, #ed-undo { width: 46px; height: 46px; min-height: 46px; padding: 0; justify-content: center; border-radius: 50%; border: 0; }
+  .ed-tools .seg button span, #ed-undo span { display: none; }
+  #ed-undo { background: transparent; color: var(--ink-2); }
+  .ed-svg { margin-bottom: 0; min-height: 250px; }
+  .ed-side { background: var(--surface); border: 1px solid var(--line); border-radius: 18px 18px 12px 12px; padding: 8px 14px 14px; }
+  .ed-side::before { content: ""; width: 40px; height: 4px; border-radius: 9px; background: var(--line); margin: 2px auto 0; }
+}
+@media (min-width: 760px) { .ed-tabs { margin-top: 0; } .ed-side { border: 1px solid var(--line); border-radius: 12px; padding: 0 14px 12px; } }
+
+/* ---------- Inicio: tarjeta del entorno de autómatas ---------- */
+.feat { border: 1px solid var(--line); border-radius: 16px; overflow: hidden; margin: 28px 0 4px; background: var(--surface); }
+.feat-tabs { display: flex; gap: 2px; padding: 0 10px; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
+.feat-tabs button { border: 0; background: none; color: var(--ink-2); font: 700 .92rem var(--sans); padding: 12px 14px; min-height: 48px; cursor: pointer; border-bottom: 3px solid transparent; white-space: nowrap; }
+.feat-tabs button.on { color: var(--ink); border-bottom-color: var(--teo); }
+.feat-body { display: none; padding: 18px 16px 20px; gap: 16px; }
+.feat-body.on { display: grid; }
+.feat-body h2 { font-size: 1.4rem; line-height: 1.2; margin: 0 0 8px; }
+.feat-body ul { margin: 0 0 16px; padding-left: 1.1em; color: var(--ink-2); }
+.feat-body li { margin: 3px 0; }
+.feat-cv { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; background-image: radial-gradient(color-mix(in srgb, var(--ink-2) 22%, transparent) 1px, transparent 1px); background-size: 20px 20px; padding: 6px; color: var(--ink-2); }
+.fsvg { display: block; width: 100%; height: auto; }
+.fsvg .fn circle { fill: var(--surface); stroke: var(--ink-2); stroke-width: 1.8; }
+.fsvg text { fill: var(--ink); font: 700 12px var(--sans); text-anchor: middle; }
+.fsvg .fl text { fill: var(--ink-2); font-size: 11px; }
+@media (min-width: 760px) { .feat-body { grid-template-columns: 1fr 1.25fr; align-items: center; padding: 22px 22px 24px; } }

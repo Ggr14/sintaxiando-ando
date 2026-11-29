@@ -125,6 +125,23 @@
         '<details class="ed-box"><summary>Convertir y operar</summary><div class="ed-ops" id="ed-opsbtn"></div><div id="ed-extra"></div><div id="ed-out"></div></details>' +
         '<details class="ed-box"><summary>Guardar y cargar</summary><textarea id="ed-json" rows="5" spellcheck="false" style="width:100%;font:500 .8rem var(--mono);border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--surface);color:var(--ink)"></textarea><div class="row" style="margin-top:6px"><button type="button" class="btn ghost sm" id="ed-exp">Exportar</button><button type="button" class="btn ghost sm" id="ed-imp">Importar</button></div></details></div></div>');
       const $ = s => el.querySelector(s), svg = $('#ed-svg');
+      // Distribución nueva: herramientas junto al lienzo (flotantes en el móvil) y panel lateral con pestañas.
+      {
+        const IC = { move: '<path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/>', state: '<circle cx="12" cy="12" r="8"/><path d="M12 8.5v7M8.5 12h7"/>', edge: '<circle cx="5" cy="12" r="2.5"/><circle cx="19" cy="12" r="2.5"/><path d="M8 12h8M14 9l3 3-3 3"/>', del: '<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10 11v6M14 11v6"/>', undo: '<path d="M9 8L4 13l5 5M4 13h10a6 6 0 016 6"/>' };
+        const icon = k => '<svg class="ed-ic" viewBox="0 0 24 24" aria-hidden="true">' + IC[k] + '</svg>';
+        el.querySelectorAll('.seg [data-t]').forEach(b => { b.setAttribute('aria-label', b.textContent); b.innerHTML = icon(b.dataset.t) + '<span>' + b.textContent + '</span>'; });
+        const und = $('#ed-undo'); und.setAttribute('aria-label', 'Deshacer'); und.innerHTML = icon('undo') + '<span>Deshacer</span>';
+        const svgEl = $('#ed-svg'), wrap = document.createElement('div'), tools = document.createElement('div');
+        wrap.className = 'ed-cvwrap'; tools.className = 'ed-tools'; tools.setAttribute('role', 'toolbar'); tools.setAttribute('aria-label', 'Herramientas');
+        svgEl.parentNode.insertBefore(wrap, svgEl); tools.appendChild(el.querySelector('.seg')); tools.appendChild(und); wrap.appendChild(tools); wrap.appendChild(svgEl);
+        const side = $('.ed-side'), boxes = [...side.querySelectorAll(':scope > details.ed-box')], tabs = document.createElement('div');
+        tabs.className = 'ed-tabs'; tabs.setAttribute('role', 'tablist');
+        boxes.forEach((d, i) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'tab'); b.dataset.i = i; b.textContent = d.querySelector('summary').textContent.replace('Convertir y operar', 'Convertir').replace('Guardar y cargar', 'Guardar'); tabs.appendChild(b); });
+        side.insertBefore(tabs, boxes[0]);
+        const showTab = i => { boxes.forEach((d, k) => { d.classList.toggle('tab-on', k === i); d.open = k === i; }); [...tabs.children].forEach((b, k) => { b.classList.toggle('on', k === i); b.setAttribute('aria-selected', String(k === i)); }); };
+        tabs.onclick = e => { const b = e.target.closest('button'); if (b) showTab(+b.dataset.i); };
+        showTab(0);
+      }
       const save = () => { try { localStorage.setItem(KEY, JSON.stringify(g)); } catch (e) { /* sin almacenamiento */ } };
       const push = () => { undo.push(JSON.stringify(g)); if (undo.length > 40) undo.shift(); };
       const newId = () => { const used = new Set(g.states.map(s => s.id)); let n = 0; while (used.has('q' + n)) n++; return 'q' + n; };

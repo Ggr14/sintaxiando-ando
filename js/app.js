@@ -26,7 +26,7 @@
   const ofSec = s => lessons.filter(l => l.sec === s);
   const ofParc = p => lessons.filter(l => SECS[l.sec].p === p);
   const allQ = ls => ls.flatMap(l => (l.quiz || []).map((q, i) => ({ qid: l.id + ':' + i, q, lesson: l })));
-  const QZL = (NEW.cuestionarios || []).map(z => ({ id: 'qz' + z.n, qz: true, n: z.n, sec: z.sec, title: 'Parcial ' + z.n + ' · ' + z.title, short: z.title, quiz: z.qs }));
+  const QZL = (NEW.cuestionarios || []).map(z => ({ id: 'qz' + z.n, qz: true, n: z.n, sec: z.sec, title: 'Quiz ' + z.n + ' · ' + z.title, short: z.title, quiz: z.qs }));
   const qzById = Object.fromEntries(QZL.map(z => [z.id, z]));
   const qzOfParc = p => QZL.filter(z => SECS[z.sec] && SECS[z.sec].p === p);
   const qById = Object.fromEntries(allQ(lessons.concat(QZL)).map(x => [x.qid, x]));
@@ -196,7 +196,7 @@
     return '<nav class="crumbs"><a href="#/">Inicio</a> / ' + P.name + '</nav><header class="page-head parc-' + p + '"><p class="over">' + P.short + '</p><h1>' + P.name + '</h1><p class="lead">' + P.blurb + '</p>' +
       '<p class="muted">' + st.read + ' de ' + st.lessons + ' lecciones leídas · ' + st.ok + ' de ' + st.qs + ' preguntas dominadas · ' + countdown(p) + '</p></header>' +
       P.secs.map(s => '<section class="sec-' + s + ' parc-sec"><h2 class="sub"><span class="glyph-inline" aria-hidden="true">' + SECS[s].glyph + '</span> <a href="#/' + s + '">' + SECS[s].name + '</a> <small class="muted">' + SECS[s].long + '</small></h2><ol class="lesson-list">' + ofSec(s).map(lessonRow).join('') + '</ol></section>').join('') +
-      (qzOfParc(p).length ? '<section class="sec-examenes parc-sec"><h2 class="sub"><span class="glyph-inline" aria-hidden="true">✔</span> <a href="#/parciales/' + p + '">Parciales de la cátedra</a></h2><p class="muted">' + qzOfParc(p).length + ' parciales teóricos (quizzes) con ' + qzOfParc(p).reduce((a, z) => a + z.quiz.length, 0) + ' preguntas.</p><p><a class="btn" href="#/parciales/' + p + '">Ver los parciales</a></p></section>' : '') +
+      (qzOfParc(p).length ? '<section class="sec-examenes parc-sec"><h2 class="sub"><span class="glyph-inline" aria-hidden="true">✔</span> <a href="#/parciales/' + p + '">Quizzes</a></h2><p class="muted">' + qzOfParc(p).length + ' quizzes con ' + qzOfParc(p).reduce((a, z) => a + z.quiz.length, 0) + ' preguntas.</p><p><a class="btn" href="#/parciales/' + p + '">Ver los parciales</a></p></section>' : '') +
       (ts.length ? '<section class="sec-tps parc-sec"><h2 class="sub"><span class="glyph-inline" aria-hidden="true">✎</span> <a href="#/tps/' + p + '">TP y laboratorios</a></h2><div class="ej-grid">' + ts.map(tpCard).join('') + '</div></section>' : '') +
       (xs.length ? '<section class="sec-examenes parc-sec"><h2 class="sub"><span class="glyph-inline" aria-hidden="true">✓</span> <a href="#/examenes/' + p + '">' + ('Prácticos resueltos') + '</a></h2><div class="ej-grid">' + xs.map(exCard).join('') + '</div></section>' : '') +
       '<div class="row end"><a class="btn" href="#/quiz/sim-' + p + '">Simulacro del ' + P.short + ' [parte teórica] (20 preguntas)</a>' + (st.fail ? '<a class="btn ghost" href="#/quiz/repaso-' + p + '">Repasar las ' + st.fail + ' falladas</a>' : '') + '</div>';
@@ -641,13 +641,13 @@
   function qzPage(p) {
     const P = PARC[p]; if (!P) return notFound();
     const zs = qzOfParc(p), nq = zs.reduce((a, z) => a + z.quiz.length, 0);
-    return '<nav class="crumbs"><a href="#/' + p + '">' + P.name + '</a> / Parciales de la cátedra</nav><header class="page-head parc-' + p + '"><p class="over">' + P.short + '</p><h1>Parciales de la cátedra</h1><p class="lead">Los ' + zs.length + ' parciales teóricos que tomó la cátedra (los quizzes de Moodle), con ' + nq + ' preguntas: verdadero o falso, opción múltiple, varias correctas, emparejar y completar. En el verdadero o falso hay que justificar cuando se marca falso, y la explicación aparece debajo de la misma pregunta.</p></header>' +
+    return '<nav class="crumbs"><a href="#/' + p + '">' + P.name + '</a> / Quizzes</nav><header class="page-head parc-' + p + '"><p class="over">' + P.short + '</p><h1>Quizzes</h1><p class="lead">Los ' + zs.length + ' quizzes de Moodle que tomó la cátedra, con ' + nq + ' preguntas: verdadero o falso, opción múltiple, varias correctas, emparejar y completar. En el verdadero o falso hay que justificar cuando se marca falso, y la explicación aparece debajo de la misma pregunta.</p></header>' +
       P.secs.map(s => { const l = zs.filter(z => z.sec === s); return l.length ? '<section class="sec-' + s + ' parc-sec"><h2 class="sub"><span class="glyph-inline" aria-hidden="true">' + SECS[s].glyph + '</span> ' + SECS[s].name + ' <small class="muted">' + SECS[s].long + '</small></h2><ol class="lesson-list">' + l.map(qzRow).join('') + '</ol></section>' : ''; }).join('') +
       '<div class="row end"><a class="btn" href="#/quiz/sim-' + p + '">Simulacro del ' + P.short + ' [parte teórica] (20 preguntas)</a></div>';
   }
   function sideQz(p, r, cur) {
     const zs = qzOfParc(p), curQ = r.name === 'quiz' && qzById[r.arg] ? qzById[r.arg] : null;
-    return sideBlock('qz-' + p, 'sec-examenes', '#/parciales/' + p, 'Parciales de la cátedra', zs.map(z => ({ href: '#/quiz/' + z.id, n: z.n, title: z.short, on: curQ === z, done: (store.best[z.id] || 0) >= 70 })), cur, !!(curQ && SECS[curQ.sec].p === p) || r.name === 'parciales' && r.arg === p);
+    return sideBlock('qz-' + p, 'sec-examenes', '#/parciales/' + p, 'Quizzes', zs.map(z => ({ href: '#/quiz/' + z.id, n: z.n, title: z.short, on: curQ === z, done: (store.best[z.id] || 0) >= 70 })), cur, !!(curQ && SECS[curQ.sec].p === p) || r.name === 'parciales' && r.arg === p);
   }
 
   // ---------- Router ----------
@@ -698,7 +698,7 @@
     main.querySelectorAll('.prose table').forEach(t => { if (t.closest('.lab')) return; const w = document.createElement('div'); w.className = 'table-wrap'; t.parentNode.insertBefore(w, t); w.appendChild(t); });
     if (after) after();
     renderSide(r);
-    const titles = { home: '', practica: 'Práctica', labs: 'Simuladores', formulario: 'Machete', material: 'Material de estudio', biblio: 'Bibliografía', tarjetas: 'Tarjetas de memoria', glosario: 'Glosario', buscar: 'Buscar', plan: 'Plan de estudio', tps: 'Trabajos prácticos', examenes: 'Exámenes resueltos', parciales: 'Parciales de la cátedra' };
+    const titles = { home: '', practica: 'Práctica', labs: 'Simuladores', formulario: 'Machete', material: 'Material de estudio', biblio: 'Bibliografía', tarjetas: 'Tarjetas de memoria', glosario: 'Glosario', buscar: 'Buscar', plan: 'Plan de estudio', tps: 'Trabajos prácticos', examenes: 'Exámenes resueltos', parciales: 'Quizzes' };
     const t = r.name === 'tp' && tpById[r.arg] ? tpById[r.arg].title : r.name === 'examen' && exById[r.arg] ? exById[r.arg].title : r.name === 'leccion' && byId[r.arg] ? byId[r.arg].title : r.name === 'quiz' && quiz ? quiz.title : r.name === 'lab' && LABS[r.arg] ? LABS[r.arg].title : PARC[r.name] ? PARC[r.name].name : SECS[r.name] ? SECS[r.name].name : titles[r.name] || '';
     document.title = (t ? t + ' · ' : '') + 'Sintaxiando';
     if (lastHash !== location.hash) {

@@ -78,7 +78,7 @@
   // ---------- Barra lateral ----------
   const ICO = { home: '<path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/>', cal: '<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>', pen: '<path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/>',
     sim: '<path d="M9 3h6M10 3v6l-5 9a2 2 0 002 3h10a2 2 0 002-3l-5-9V3"/><path d="M7.5 15h9"/>', chk: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/>', cards: '<rect x="3" y="7" width="14" height="12" rx="2"/><path d="M7 7V5a2 2 0 012-2h10a2 2 0 012 2v9a2 2 0 01-2 2h-2"/>',
-    sig: '<path d="M18 5H7l6 7-6 7h11"/>', aa: '<path d="M3 18l5-12 5 12M5 14h6M15 18v-6a3 3 0 016 0v6M15 15h6"/>', book: '<path d="M5 4h10a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M5 17a3 3 0 013-3h10"/>', folder: '<path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>' };
+    tp: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 11h6M9 15h4"/>', pra: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/>', qz: '<circle cx="12" cy="12" r="8.5"/><path d="M9.5 9.5a2.5 2.5 0 114 2c-1 .7-1.5 1.2-1.5 2.2M12 17v.1"/>', sig: '<path d="M18 5H7l6 7-6 7h11"/>', aa: '<path d="M3 18l5-12 5 12M5 14h6M15 18v-6a3 3 0 016 0v6M15 15h6"/>', book: '<path d="M5 4h10a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M5 17a3 3 0 013-3h10"/>', folder: '<path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>' };
   const ico = n => '<svg class="si" viewBox="0 0 24 24" aria-hidden="true">' + ICO[n] + '</svg>';
   let sideIdx = 0, sideTabKey = null;
   function parcOfRoute(r) {
@@ -132,26 +132,26 @@
     const q = document.getElementById('side-q');
     q.onkeydown = e => { if (e.key === 'Enter' && q.value.trim()) { location.hash = '#/buscar/' + encodeURIComponent(q.value.trim()); } };
   }
-  function secRow(cls, href, label, done, total, key, isOpen, listHtml, cur) {
-    const n = ++sideIdx, w = total ? Math.round(100 * done / total) : 0;
-    return '<div class="side-sec ' + cls + (isOpen ? ' open' : '') + (done === total && total ? ' full' : '') + '"><div class="side-st"><a href="' + href + '" class="side-sn' + (cur === href ? ' on' : '') + '"><span class="sn-n" aria-hidden="true">' + n + '</span><span class="sn-t">' + label + '</span></a>' +
+  function secRow(cls, href, label, done, total, key, isOpen, listHtml, cur, icon) {
+    const n = icon ? 0 : ++sideIdx, w = total ? Math.round(100 * done / total) : 0;
+    return '<div class="side-sec ' + cls + (isOpen ? ' open' : '') + (done === total && total ? ' full' : '') + '"><div class="side-st"><a href="' + href + '" class="side-sn' + (cur === href ? ' on' : '') + '">' + (icon ? '<span class="sn-i" aria-hidden="true">' + ico(icon) + '</span>' : '<span class="sn-n" aria-hidden="true">' + n + '</span>') + '<span class="sn-t">' + label + '</span></a>' +
       '<button type="button" class="side-tog" data-tog="' + key + '" aria-expanded="' + !!isOpen + '" aria-label="' + (isOpen ? 'Cerrar' : 'Abrir') + ' ' + label + '"><small>' + done + '/' + total + '</small><span class="chev" aria-hidden="true"></span></button>' +
       '<span class="sn-bar" aria-hidden="true"><i style="width:' + w + '%"></i></span></div><ol class="side-ls">' + listHtml + '</ol></div>';
   }
-  function sideBlock(key, cls, href, label, items, cur, isCur) {
+  function sideBlock(key, cls, href, label, items, cur, isCur, icon) {
     if (!items.length) return '';
     const isOpen = isCur || !!store.open[key];
-    return secRow(cls, href, label, items.filter(x => x.done).length, items.length, key, isOpen, items.map(x => '<li><a href="' + x.href + '" class="' + (x.on ? 'on' : '') + (x.done ? ' read' : '') + '"' + (x.on ? ' aria-current="page"' : '') + '><span class="n">' + (x.done ? '✓' : x.n) + '</span><span>' + x.title + '</span></a></li>').join(''), cur);
+    return secRow(cls, href, label, items.filter(x => x.done).length, items.length, key, isOpen, items.map(x => '<li><a href="' + x.href + '" class="' + (x.on ? 'on' : '') + (x.done ? ' read' : '') + '"' + (x.on ? ' aria-current="page"' : '') + '><span class="n">' + (x.done ? '✓' : x.n) + '</span><span>' + x.title + '</span></a></li>').join(''), cur, icon);
   }
   function sideTps(p, r, cur) {
     const ts = tpOf(p);
     const curTp = r.name === 'tp' ? tpById[r.arg] : null;
-    return sideBlock('tps-' + p, 'sec-tps', '#/tps/' + p, 'TP y laboratorios', ts.map(t => ({ href: '#/tp/' + t.id, n: t.n, title: t.title, on: curTp === t, done: tpDone(t) === t.problemas.length })), cur, !!(curTp && SECS[curTp.sec].p === p));
+    return sideBlock('tps-' + p, 'sec-tps', '#/tps/' + p, 'TP y laboratorios', ts.map(t => ({ href: '#/tp/' + t.id, n: t.n, title: t.title, on: curTp === t, done: tpDone(t) === t.problemas.length })), cur, !!(curTp && SECS[curTp.sec].p === p), 'tp');
   }
   function sideExs(p, r, cur) {
     const xs = exOf(p);
     const curEx = r.name === 'examen' ? exById[r.arg] : null;
-    return sideBlock('ex-' + p, 'sec-examenes', '#/examenes/' + p, 'Parciales: parte práctica resuelta', xs.map((e, i) => ({ href: '#/examen/' + e.id, n: i + 1, title: e.short || e.title, on: curEx === e, done: !!store.ex[e.id] })), cur, !!(curEx && curEx.parc === p));
+    return sideBlock('ex-' + p, 'sec-examenes', '#/examenes/' + p, 'Parciales: parte práctica resuelta', xs.map((e, i) => ({ href: '#/examen/' + e.id, n: i + 1, title: e.short || e.title, on: curEx === e, done: !!store.ex[e.id] })), cur, !!(curEx && curEx.parc === p), 'pra');
   }
   side.addEventListener('click', e => {
     const tb = e.target.closest('[data-tab]');
@@ -169,6 +169,7 @@
     if (e.target.closest('a')) document.body.classList.remove('side-open');
   });
   document.getElementById('menu-btn').onclick = () => document.body.classList.toggle('side-open');
+  document.getElementById('bn-menu').onclick = () => document.body.classList.toggle('side-open');
   document.getElementById('side-shade').onclick = () => document.body.classList.remove('side-open');
 
   // ---------- Vistas ----------
@@ -178,33 +179,49 @@
   const nProb = () => TPS.reduce((a, t) => a + t.problemas.length, 0);
 
   function home() {
-    const parcCard = p => {
-      const P = PARC[p], ls = ofParc(p), st = stats(ls), ts = tpOf(p), xs = exOf(p);
-      return '<section class="parc-card parc-' + p + '"><div class="pc-top"><div><p class="over">' + P.short + '</p><h2><a href="#/' + p + '">' + P.name + '</a></h2></div>' + countdown(p) + '</div>' +
-        '<div class="pc-mid">' + donut(pct(st.ok, st.qs), 'Preguntas dominadas') + '<div><p class="pc-blurb">' + P.blurb + '</p><p class="muted">' + st.read + ' de ' + st.lessons + ' lecciones leídas · ' + ts.length + ' TP · ' + xs.length + ' exámenes resueltos</p></div></div>' +
-        '<div class="pc-secs">' + P.secs.map(s => {
-          const S = SECS[s], x = stats(ofSec(s));
-          return '<a class="pc-sec sec-' + s + '" href="#/' + s + '"><span class="glyph" aria-hidden="true">' + S.glyph + '</span><span class="pcs-t"><b>' + S.name + '</b><small>' + S.long + ' · ' + x.lessons + ' lecciones</small></span>' + bar(pct(x.read, x.lessons), 'Lecciones leídas de ' + S.name) + '</a>';
-        }).join('') + '</div><div class="row"><a class="btn" href="#/' + p + '">Ver el temario</a><a class="btn ghost" href="#/tps/' + p + '">Trabajos prácticos</a><a class="btn ghost" href="#/examenes/' + p + '">' + 'Prácticos' + '</a></div></section>';
-    };
     const last = store.last && byId[store.last];
     const nf = Object.keys(store.fail).filter(q => qById[q]).length;
-    const featured = ['editor', 'afd', 'gramatica', 'mt'].filter(k => LABS[k]);
-    return '<section class="hero"><div class="hero-txt"><p class="over">Guía de estudio de Sintaxis y Semántica de los Lenguajes · UTN-FRT</p><h1>Sintaxiando</h1>' +
-      '<p class="lead">La teoría de la cátedra, los parciales con la respuesta explicada al instante, los TP y laboratorios con la defensa resuelta y ' + nLabs() + ' simuladores para comprobar cada autómata, gramática y expresión.</p>' +
-      (last ? '<a class="resume sec-' + last.sec + '" href="#/leccion/' + last.id + '"><span class="over">Seguí donde dejaste</span><b>' + last.title + '</b><small>' + SECS[last.sec].name + ' · lección ' + last.n + '</small></a>' : '') + '</div>' +
-      '<div class="hero-sim" data-lab="hero"></div></section>' +
-      '<div class="parc-grid two">' + parcCard('p1') + parcCard('p2') + '</div>' +
-      (nf ? '<a class="callout" href="#/quiz/repaso"><strong>Tenés ' + nf + (nf === 1 ? ' pregunta fallada' : ' preguntas falladas') + ' para repasar.</strong><span>Salen de la lista cuando las respondés bien al primer intento. →</span></a>' : '') +
-      (featured.length ? '<h2 class="sub">Simuladores destacados</h2><div class="tiles">' + featured.map(labTile).join('') + '</div><p class="row end"><a class="btn ghost" href="#/labs">Ver los ' + nLabs() + ' simuladores →</a></p>' : '') +
-      '<h2 class="sub">Herramientas de estudio</h2><div class="tiles">' +
-      '<a class="tile" href="#/practica"><h3>Práctica y repaso</h3><p>Parciales por lección con justificación, simulacros y repaso de lo que fallaste.</p></a>' +
-      '<a class="tile" href="#/formulario"><h3>Machete</h3><p>Definiciones, notación y esquemas de la materia en una página, ordenados por unidad.</p></a>' +
-      '<a class="tile" href="#/tarjetas"><h3>Tarjetas de memoria</h3><p>Definiciones y teoremas con repetición espaciada: las que no sabés vuelven más seguido.</p></a>' +
-      '<a class="tile" href="#/plan"><h3>Plan de estudio</h3><p>Cargá las fechas de los dos parciales y mirá cuánto te falta.</p></a>' +
-      '<a class="tile" href="#/glosario"><h3>Glosario</h3><p>Todos los términos de la materia, con un enlace a su lección.</p></a>' +
-      '<a class="tile" href="#/material"><h3>Material de estudio</h3><p>Los apuntes en PDF de la cátedra: resumen de teoría, guía de procesos y resolución comentada de un quiz.</p></a>' +
-      '<a class="tile" href="#/biblio"><h3>Bibliografía</h3><p>Los libros y apuntes del programa y qué leer para cada unidad.</p></a></div>';
+    const door = (href, t, d, c, extra) => '<a class="door" style="--c:var(' + c + ')" href="' + href + '"><b>' + t + '</b><span>' + d + '</span>' + (extra ? '<small>' + extra + '</small>' : '') + '<i aria-hidden="true">' + ico('ar') + '</i></a>';
+    const pd = p => { const P = PARC[p], st = stats(ofParc(p)); return door('#/' + p, P.name, P.blurb, '--teo', st.read + ' de ' + st.lessons + ' lecciones leídas'); };
+    return '<section class="hero-e"><h1 class="big" aria-label="Sintaxiando"><span id="dvf" aria-hidden="true">Sintaxiando</span></h1><p class="dvr" id="dvr" aria-hidden="true"></p>' +
+      '<p class="lead">Guía de estudio de Sintaxis y Semántica de los Lenguajes (UTN-FRT): la teoría de la cátedra, los parciales con la respuesta explicada y ' + nLabs() + ' simuladores. El título se arma aplicando reglas de una gramática; probá vos con <code>S → aSb | ab</code>.</p>' +
+      '<div class="pg"><p class="form" id="pgf" aria-live="polite"></p><div class="row"><button type="button" class="btn" id="pg1">Aplicar S → aSb</button><button type="button" class="btn ghost" id="pg2">Aplicar S → ab</button><button type="button" class="btn ghost" id="pg0">Empezar de nuevo</button></div><p class="muted" id="pgm"></p></div>' +
+      (last || nf ? '<p class="resume-e">' + (last ? '<a href="#/leccion/' + last.id + '">Seguí donde dejaste: <b>' + last.title + '</b></a>' : '') + (nf ? '<a href="#/quiz/repaso">Repasá tus ' + nf + (nf === 1 ? ' pregunta fallada' : ' preguntas falladas') + '</a>' : '') + '</p>' : '') + '</section>' +
+      '<h2 class="sub">Por dónde empezar</h2><div class="doors">' + pd('p1') + pd('p2') +
+      door('#/parciales/p1', 'Quizzes de la cátedra', 'Los quizzes de Moodle con la respuesta explicada.', '--qz') +
+      door('#/examenes', 'Parciales: parte práctica resuelta', 'Exámenes de años anteriores resueltos paso a paso.', '--pra') +
+      door('#/tps/p1', 'TP y laboratorios', 'Los enunciados de 2026 con la resolución de cada problema.', '--tp') +
+      door('#/labs', 'Simuladores', 'Autómatas, gramáticas y máquinas de Turing que podés ejecutar.', '--sim', nLabs() + ' simuladores') + '</div>' +
+      '<p class="nav2"><a href="#/practica">Práctica y repaso</a><a href="#/formulario">Machete</a><a href="#/tarjetas">Tarjetas de memoria</a><a href="#/plan">Plan de estudio</a><a href="#/glosario">Glosario</a><a href="#/material">Material de estudio</a><a href="#/biblio">Bibliografía</a></p>';
+  }
+  function homeAfter() {
+    const T = 'Sintaxiando', f = document.getElementById('dvf'), r = document.getElementById('dvr');
+    if (!f) return;
+    const still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let i = 0, timer = 0;
+    const NT = '<span class="nt">S</span>';
+    const step = () => {
+      if (!document.body.contains(f)) return;
+      if (i > T.length) { f.classList.add('done'); r.innerHTML = '<button type="button" class="lk" id="rp">Derivar de nuevo</button>'; document.getElementById('rp').onclick = () => { i = 0; f.classList.remove('done'); step(); }; return; }
+      f.innerHTML = T.slice(0, i) + (i < T.length ? NT : '');
+      r.textContent = i < T.length ? 'S ⇒ ' + T[i] + 'S' : 'S ⇒ λ';
+      i++;
+      timer = setTimeout(step, i > T.length ? 400 : 230);
+    };
+    if (still) { f.textContent = T; f.classList.add('done'); r.textContent = ''; } else step();
+    let form = 'S';
+    const pf = document.getElementById('pgf'), pm = document.getElementById('pgm'), b1 = document.getElementById('pg1'), b2 = document.getElementById('pg2');
+    const sup = n => String(n).replace(/\d/g, d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);
+    const draw1 = () => {
+      pf.innerHTML = form.replace('S', NT);
+      const done = form.indexOf('S') < 0, n = form.length / 2;
+      pm.textContent = done ? 'Generaste a' + sup(n) + 'b' + sup(n) + ', que pertenece al lenguaje. Probá otra.' : 'Elegí qué regla aplicar.';
+      b1.disabled = done || form.length > 14; b2.disabled = done;
+    };
+    b1.onclick = () => { form = form.replace('S', 'aSb'); draw1(); };
+    b2.onclick = () => { form = form.replace('S', 'ab'); draw1(); };
+    document.getElementById('pg0').onclick = () => { form = 'S'; draw1(); };
+    draw1();
   }
 
   function lessonRow(l) {
@@ -513,7 +530,7 @@
 
   // ---------- Plan de estudio ----------
   function plan() {
-    const block = p => {
+    const stop = p => {
       const P = PARC[p], ls = ofParc(p), st = stats(ls), n = daysTo(store.dates[p]);
       const pend = ls.filter(l => !store.read[l.id]);
       const weak = ls.filter(l => store.best[l.id] !== undefined && store.best[l.id] < 70);
@@ -522,17 +539,18 @@
       if (n === null) tip = 'Cargá la fecha para ver cuántas lecciones por día te conviene leer.';
       else if (n < 0) tip = 'La fecha ya pasó. Si te toca el recuperatorio, cargá la nueva fecha.';
       else if (!pend.length) tip = 'Ya leíste todo. Usá los días que quedan para resolver parciales viejos, el repaso de lo fallado y las tarjetas.';
-      else tip = 'Te quedan <b>' + pend.length + '</b> lecciones por leer y <b>' + tpPend + '</b> problemas de TP en <b>' + n + '</b> ' + (n === 1 ? 'día' : 'días') + ': unas <b>' + Math.max(1, Math.ceil(pend.length / Math.max(1, n - 2))) + '</b> lecciones por día, dejando los dos últimos días para parciales resueltos.';
-      return '<section class="plan-card parc-' + p + '"><div class="pc-top"><div><p class="over">' + P.short + '</p><h2>' + P.name + '</h2></div>' + countdown(p) + '</div>' +
-        '<label class="plan-date">Fecha ' + 'del parcial' + ' <input type="date" data-p="' + p + '" value="' + (store.dates[p] || '') + '"></label>' +
-        '<div class="plan-donuts">' + donut(pct(st.read, st.lessons), 'Lecciones leídas', 'sm') + '<span>lecciones leídas</span>' + donut(pct(ts.reduce((a, t) => a + tpDone(t), 0), ts.reduce((a, t) => a + t.problemas.length, 0)), 'Problemas de TP hechos', 'sm') + '<span>problemas de TP</span></div>' +
+      else tip = 'Te quedan <b>' + pend.length + '</b> lecciones por leer y <b>' + tpPend + '</b> problemas de TP en <b>' + n + '</b> ' + (n === 1 ? 'día' : 'días') + ': unas <b>' + Math.max(1, Math.ceil(pend.length / Math.max(1, n - 2))) + '</b> lecciones por día, dejando los dos últimos días para repasar.';
+      return '<section class="ptl-stop parc-' + p + '"><span class="ptl-node" aria-hidden="true"></span><div class="ptl-head"><h2>' + P.name + '</h2>' + countdown(p) + '</div>' +
+        '<label class="plan-date">Fecha del parcial <input type="date" data-p="' + p + '" value="' + (store.dates[p] || '') + '"></label>' +
         '<p class="tip">' + tip + '</p>' +
+        '<div class="ptl-prog"><span>' + st.read + ' de ' + st.lessons + ' lecciones leídas</span>' + bar(pct(st.read, st.lessons), 'Lecciones leídas') + '</div>' +
+        (ts.length ? '<div class="ptl-prog t-tp"><span>' + ts.reduce((a, t) => a + tpDone(t), 0) + ' de ' + ts.reduce((a, t) => a + t.problemas.length, 0) + ' problemas de TP hechos</span>' + bar(pct(ts.reduce((a, t) => a + tpDone(t), 0), ts.reduce((a, t) => a + t.problemas.length, 0)), 'Problemas de TP hechos') + '</div>' : '') +
         (pend.length ? '<p class="lbl">Por leer</p><ol class="plan-list">' + pend.map(l => '<li class="sec-' + l.sec + '"><span class="dot"></span><a href="#/leccion/' + l.id + '">' + l.title + '</a></li>').join('') + '</ol>' : '') +
         (weak.length ? '<p class="lbl">Parciales por debajo del 70 %</p><ol class="plan-list">' + weak.map(l => '<li class="sec-' + l.sec + '"><span class="dot"></span><a href="#/quiz/' + l.id + '">' + l.title + '</a> <span class="badge warn">' + store.best[l.id] + ' %</span></li>').join('') + '</ol>' : '') +
         '<div class="row"><a class="btn" href="#/quiz/sim-' + p + '">Simulacro [parte teórica]</a><a class="btn ghost" href="#/examenes/' + p + '">Exámenes</a><a class="btn ghost" href="#/tarjetas/' + p + '">Tarjetas</a></div></section>';
     };
-    return page('Herramientas', 'Plan de estudio', 'Cargá la fecha de cada parcial y del final, y la guía te dice cuánto te falta y qué conviene repasar. Todo queda guardado en este navegador.',
-      '<div class="parc-grid two">' + block('p1') + block('p2') + '</div>');
+    return page('Herramientas', 'Plan de estudio', 'Cargá la fecha de cada parcial y la guía te dice cuánto te falta y qué conviene repasar. Todo queda guardado en este navegador.',
+      '<div class="ptl"><div class="ptl-today"><span class="ptl-node" aria-hidden="true"></span><b>Hoy</b></div>' + stop('p1') + stop('p2') + '</div>');
   }
   function planAfter() {
     main.querySelectorAll('input[type=date]').forEach(i => {
@@ -673,7 +691,7 @@
   }
   function sideQz(p, r, cur) {
     const zs = qzOfParc(p), curQ = r.name === 'quiz' && qzById[r.arg] ? qzById[r.arg] : null;
-    return sideBlock('qz-' + p, 'sec-quizzes', '#/parciales/' + p, 'Quizzes', zs.map(z => ({ href: '#/quiz/' + z.id, n: z.n, title: z.short, on: curQ === z, done: (store.best[z.id] || 0) >= 70 })), cur, !!(curQ && SECS[curQ.sec].p === p) || r.name === 'parciales' && r.arg === p);
+    return sideBlock('qz-' + p, 'sec-quizzes', '#/parciales/' + p, 'Quizzes', zs.map(z => ({ href: '#/quiz/' + z.id, n: z.n, title: z.short, on: curQ === z, done: (store.best[z.id] || 0) >= 70 })), cur, !!(curQ && SECS[curQ.sec].p === p) || r.name === 'parciales' && r.arg === p, 'qz');
   }
 
   // ---------- Router ----------
@@ -697,7 +715,7 @@
       sec = quiz ? quiz.sec : '';
     } else {
       quiz = null;
-      if (r.name === 'home') html = home();
+      if (r.name === 'home') { html = home(); after = homeAfter; }
       else if (PARC[r.name]) { html = parcial(r.name); sec = 'parc-' + r.name; }
       else if (SECS[r.name]) { html = section(r.name); sec = r.name; }
       else if (r.name === 'leccion') { html = lesson(r.arg); sec = byId[r.arg] ? byId[r.arg].sec : ''; after = () => lessonAfter(r.arg); }
@@ -724,6 +742,7 @@
     main.querySelectorAll('.prose table').forEach(t => { if (t.closest('.lab')) return; const w = document.createElement('div'); w.className = 'table-wrap'; t.parentNode.insertBefore(w, t); w.appendChild(t); });
     if (after) after();
     renderSide(r);
+    document.querySelectorAll('.bnav [data-r]').forEach(x => x.classList.toggle('on', x.dataset.r.split(',').indexOf(r.name) >= 0));
     const titles = { home: '', practica: 'Práctica', labs: 'Simuladores', formulario: 'Machete', material: 'Material de estudio', biblio: 'Bibliografía', tarjetas: 'Tarjetas de memoria', glosario: 'Glosario', buscar: 'Buscar', plan: 'Plan de estudio', tps: 'Trabajos prácticos', examenes: 'Exámenes resueltos', parciales: 'Quizzes' };
     const t = r.name === 'tp' && tpById[r.arg] ? tpById[r.arg].title : r.name === 'examen' && exById[r.arg] ? exById[r.arg].title : r.name === 'leccion' && byId[r.arg] ? byId[r.arg].title : r.name === 'quiz' && quiz ? quiz.title : r.name === 'lab' && LABS[r.arg] ? LABS[r.arg].title : PARC[r.name] ? PARC[r.name].name : SECS[r.name] ? SECS[r.name].name : titles[r.name] || '';
     document.title = (t ? t + ' · ' : '') + 'Sintaxiando';

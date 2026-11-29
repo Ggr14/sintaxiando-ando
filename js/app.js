@@ -108,6 +108,7 @@
       link('#/tarjetas', '<span class="si">▤</span>Tarjetas de memoria') +
       link('#/formulario', '<span class="si">∑</span>Machete') +
       link('#/glosario', '<span class="si">Aa</span>Glosario') +
+      link('#/material', '<span class="si">▤</span>Material de estudio') +
       link('#/biblio', '<span class="si">❡</span>Bibliografía');
     side.innerHTML = h;
     side.scrollTop = scroll;
@@ -179,6 +180,7 @@
       '<a class="tile" href="#/tarjetas"><h3>Tarjetas de memoria</h3><p>Definiciones y teoremas con repetición espaciada: las que no sabés vuelven más seguido.</p></a>' +
       '<a class="tile" href="#/plan"><h3>Plan de estudio</h3><p>Cargá las fechas de los dos parciales y mirá cuánto te falta.</p></a>' +
       '<a class="tile" href="#/glosario"><h3>Glosario</h3><p>Todos los términos de la materia, con un enlace a su lección.</p></a>' +
+      '<a class="tile" href="#/material"><h3>Material de estudio</h3><p>Los apuntes en PDF de la cátedra: resumen de teoría, guía de procesos y resolución comentada de un quiz.</p></a>' +
       '<a class="tile" href="#/biblio"><h3>Bibliografía</h3><p>Los libros y apuntes del programa y qué leer para cada unidad.</p></a></div>';
   }
 
@@ -686,6 +688,7 @@
       else if (r.name === 'buscar') { html = buscar(r.arg); after = buscarAfter; }
       else if (r.name === 'plan') { html = plan(); after = planAfter; }
       else if (r.name === 'formulario') { html = page('Machete', 'Resumen de la materia', 'Definiciones, notación y esquemas ordenados por unidad. Ideal para la víspera; no reemplaza a las lecciones.', '<div class="prose wide formulario">' + (NEW.pages.formulario || '') + '</div>'); after = () => buildToc('Unidades', '.prose > h2'); }
+      else if (r.name === 'material') html = page('Material de estudio', 'Apuntes de la cátedra', 'Los PDF de la carpeta de la cátedra, cargados como páginas.', '<div class="prose wide">' + (NEW.pages.material || '') + '</div>');
       else if (r.name === 'biblio') html = page('Bibliografía', 'De dónde sale cada cosa', 'El material de la cátedra, los libros del programa y qué leer para cada unidad.', '<div class="prose wide">' + (NEW.pages.biblio || '') + '</div>');
       else html = notFound();
     }
@@ -695,7 +698,7 @@
     main.querySelectorAll('.prose table').forEach(t => { if (t.closest('.lab')) return; const w = document.createElement('div'); w.className = 'table-wrap'; t.parentNode.insertBefore(w, t); w.appendChild(t); });
     if (after) after();
     renderSide(r);
-    const titles = { home: '', practica: 'Práctica', labs: 'Simuladores', formulario: 'Machete', biblio: 'Bibliografía', tarjetas: 'Tarjetas de memoria', glosario: 'Glosario', buscar: 'Buscar', plan: 'Plan de estudio', tps: 'Trabajos prácticos', examenes: 'Exámenes resueltos', parciales: 'Parciales de la cátedra' };
+    const titles = { home: '', practica: 'Práctica', labs: 'Simuladores', formulario: 'Machete', material: 'Material de estudio', biblio: 'Bibliografía', tarjetas: 'Tarjetas de memoria', glosario: 'Glosario', buscar: 'Buscar', plan: 'Plan de estudio', tps: 'Trabajos prácticos', examenes: 'Exámenes resueltos', parciales: 'Parciales de la cátedra' };
     const t = r.name === 'tp' && tpById[r.arg] ? tpById[r.arg].title : r.name === 'examen' && exById[r.arg] ? exById[r.arg].title : r.name === 'leccion' && byId[r.arg] ? byId[r.arg].title : r.name === 'quiz' && quiz ? quiz.title : r.name === 'lab' && LABS[r.arg] ? LABS[r.arg].title : PARC[r.name] ? PARC[r.name].name : SECS[r.name] ? SECS[r.name].name : titles[r.name] || '';
     document.title = (t ? t + ' · ' : '') + 'Sintaxiando';
     if (lastHash !== location.hash) {

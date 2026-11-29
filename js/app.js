@@ -76,51 +76,72 @@
   };
 
   // ---------- Barra lateral ----------
+  const ICO = { home: '<path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/>', cal: '<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>', pen: '<path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/>',
+    sim: '<path d="M9 3h6M10 3v6l-5 9a2 2 0 002 3h10a2 2 0 002-3l-5-9V3"/><path d="M7.5 15h9"/>', chk: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/>', cards: '<rect x="3" y="7" width="14" height="12" rx="2"/><path d="M7 7V5a2 2 0 012-2h10a2 2 0 012 2v9a2 2 0 01-2 2h-2"/>',
+    sig: '<path d="M18 5H7l6 7-6 7h11"/>', aa: '<path d="M3 18l5-12 5 12M5 14h6M15 18v-6a3 3 0 016 0v6M15 15h6"/>', book: '<path d="M5 4h10a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M5 17a3 3 0 013-3h10"/>', folder: '<path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>' };
+  const ico = n => '<svg class="si" viewBox="0 0 24 24" aria-hidden="true">' + ICO[n] + '</svg>';
+  let sideIdx = 0, sideTabKey = null;
+  function parcOfRoute(r) {
+    if (r.name === 'p1' || r.name === 'p2') return r.name;
+    if (r.name === 'leccion' && byId[r.arg]) return SECS[byId[r.arg].sec].p;
+    if (SECS[r.name]) return SECS[r.name].p;
+    if (r.name === 'tp' && tpById[r.arg]) return SECS[tpById[r.arg].sec].p;
+    if (r.name === 'examen' && exById[r.arg]) return exById[r.arg].parc;
+    if ((r.name === 'tps' || r.name === 'examenes' || r.name === 'parciales') && PARC[r.arg]) return r.arg;
+    if (r.name === 'quiz' && r.arg) { const m = /^sim-(p[12])$/.exec(r.arg); if (m) return m[1]; if (qzById[r.arg]) return SECS[qzById[r.arg].sec].p; if (byId[r.arg]) return SECS[byId[r.arg].sec].p; }
+    return null;
+  }
   function renderSide(r) {
     const scroll = side.scrollTop;
     const cur = location.hash || '#/';
     const curLesson = r.name === 'leccion' ? byId[r.arg] : null;
     const isOn = href => cur === href || (href !== '#/' && cur.indexOf(href + '/') === 0) || (href === '#/labs' && r.name === 'lab') || (href === '#/practica' && r.name === 'quiz' && !/^sim-/.test(r.arg));
-    const link = (href, label, extra) => '<a class="side-link' + (isOn(href) ? ' on' : '') + '" href="' + href + '"' + (isOn(href) ? ' aria-current="page"' : '') + '>' + label + (extra || '') + '</a>';
+    const link = (href, label, extra, cls) => '<a class="side-link' + (cls ? ' ' + cls : '') + (isOn(href) ? ' on' : '') + '" href="' + href + '"' + (isOn(href) ? ' aria-current="page"' : '') + '>' + label + (extra || '') + '</a>';
     let h = '<div class="side-search"><input type="search" id="side-q" placeholder="Buscar en la guía" aria-label="Buscar en la guía" autocomplete="off"><kbd>/</kbd></div>';
-    h += link('#/', '<span class="si">⌂</span>Inicio') + link('#/plan', '<span class="si">◷</span>Plan de estudio');
-    for (const p of Object.keys(PARC)) {
-      const P = PARC[p], st = stats(ofParc(p));
-      h += '<div class="side-parc parc-' + p + '"><a class="side-ph' + (cur === '#/' + p ? ' on' : '') + '" href="#/' + p + '"><span>' + P.name + '</span><small>' + pct(st.read, st.lessons) + ' %</small></a>';
+    h += link('#/', ico('home') + 'Inicio') + link('#/plan', ico('cal') + 'Plan de estudio');
+    const rp = parcOfRoute(r), tab = (sideTabKey === cur && PARC[store.tab]) ? store.tab : (rp || (PARC[store.tab] ? store.tab : 'p1'));
+    if (rp && sideTabKey !== cur) store.tab = rp;
+    h += '<div class="side-tabs" role="tablist" aria-label="Parcial">' + Object.keys(PARC).map(p => '<button type="button" role="tab" class="' + (p === tab ? 'on' : '') + '" aria-selected="' + (p === tab) + '" data-tab="' + p + '">' + PARC[p].name + '</button>').join('') + '</div>';
+    sideIdx = 0;
+    {
+      const p = tab, P = PARC[p];
+      h += '<div class="side-parc parc-' + p + '">';
       for (const s of P.secs) {
-        const S = SECS[s], ls = ofSec(s);
+        const S = SECS[s], ls = ofSec(s), done = ls.filter(l => store.read[l.id]).length;
         const open = store.open[s] !== undefined ? store.open[s] : false;
         const isOpen = open || (curLesson && curLesson.sec === s);
-        h += '<div class="side-sec sec-' + s + (isOpen ? ' open' : '') + '"><div class="side-st"><a href="#/' + s + '" class="side-sn' + (cur === '#/' + s ? ' on' : '') + '"><span class="dot" aria-hidden="true"></span>' + S.name + '</a>' +
-          '<button type="button" class="side-tog" data-tog="' + s + '" aria-expanded="' + !!isOpen + '" aria-label="' + (isOpen ? 'Cerrar' : 'Abrir') + ' ' + S.name + '"><small>' + ls.filter(l => store.read[l.id]).length + '/' + ls.length + '</small><span class="chev" aria-hidden="true"></span></button></div>' +
-          '<ol class="side-ls">' + ls.map(l => {
-            const on = curLesson && curLesson.id === l.id;
-            return '<li><a href="#/leccion/' + l.id + '" class="' + (on ? 'on' : '') + (store.read[l.id] ? ' read' : '') + '"' + (on ? ' aria-current="page"' : '') + '><span class="n">' + (store.read[l.id] ? '✓' : l.n) + '</span><span>' + l.title + '</span></a></li>';
-          }).join('') + '</ol></div>';
+        h += secRow('sec-' + s, '#/' + s, S.name, done, ls.length, s, isOpen, ls.map(l => {
+          const on = curLesson && curLesson.id === l.id;
+          return '<li><a href="#/leccion/' + l.id + '" class="' + (on ? 'on' : '') + (store.read[l.id] ? ' read' : '') + '"' + (on ? ' aria-current="page"' : '') + '><span class="n">' + (store.read[l.id] ? '✓' : l.n) + '</span><span>' + l.title + '</span></a></li>';
+        }).join(''), cur);
       }
       h += sideTps(p, r, cur) + sideExs(p, r, cur) + sideQz(p, r, cur);
-      h += link('#/quiz/sim-' + p, '<span class="si">✎</span>Simulacro del ' + P.short + ' [parte teórica]') + '</div>';
+      h += link('#/quiz/sim-' + p, ico('pen') + 'Simulacro del ' + P.short + ' [parte teórica]', '', 'side-sim') + '</div>';
     }
     const nf = Object.keys(store.fail).filter(q => qById[q]).length;
     h += '<div class="side-h">Herramientas</div>' +
-      link('#/labs', '<span class="si">⚛</span>Simuladores', '<span class="badge">' + Object.keys(LABS).filter(k => !LABS[k].hidden).length + '</span>') +
-      link('#/practica', '<span class="si">✔</span>Práctica y repaso', nf ? '<span class="badge warn">' + nf + '</span>' : '') +
-      link('#/tarjetas', '<span class="si">▤</span>Tarjetas de memoria') +
-      link('#/formulario', '<span class="si">∑</span>Machete') +
-      link('#/glosario', '<span class="si">Aa</span>Glosario') +
-      link('#/material', '<span class="si">▤</span>Material de estudio') +
-      link('#/biblio', '<span class="si">❡</span>Bibliografía');
+      link('#/labs', ico('sim') + 'Simuladores', '<span class="badge">' + Object.keys(LABS).filter(k => !LABS[k].hidden).length + '</span>') +
+      link('#/practica', ico('chk') + 'Práctica y repaso', nf ? '<span class="badge warn">' + nf + '</span>' : '') +
+      link('#/tarjetas', ico('cards') + 'Tarjetas de memoria') +
+      link('#/formulario', ico('sig') + 'Machete') +
+      link('#/glosario', ico('aa') + 'Glosario') +
+      link('#/material', ico('folder') + 'Material de estudio') +
+      link('#/biblio', ico('book') + 'Bibliografía');
     side.innerHTML = h;
     side.scrollTop = scroll;
     const q = document.getElementById('side-q');
     q.onkeydown = e => { if (e.key === 'Enter' && q.value.trim()) { location.hash = '#/buscar/' + encodeURIComponent(q.value.trim()); } };
   }
+  function secRow(cls, href, label, done, total, key, isOpen, listHtml, cur) {
+    const n = ++sideIdx, w = total ? Math.round(100 * done / total) : 0;
+    return '<div class="side-sec ' + cls + (isOpen ? ' open' : '') + (done === total && total ? ' full' : '') + '"><div class="side-st"><a href="' + href + '" class="side-sn' + (cur === href ? ' on' : '') + '"><span class="sn-n" aria-hidden="true">' + n + '</span><span class="sn-t">' + label + '</span></a>' +
+      '<button type="button" class="side-tog" data-tog="' + key + '" aria-expanded="' + !!isOpen + '" aria-label="' + (isOpen ? 'Cerrar' : 'Abrir') + ' ' + label + '"><small>' + done + '/' + total + '</small><span class="chev" aria-hidden="true"></span></button>' +
+      '<span class="sn-bar" aria-hidden="true"><i style="width:' + w + '%"></i></span></div><ol class="side-ls">' + listHtml + '</ol></div>';
+  }
   function sideBlock(key, cls, href, label, items, cur, isCur) {
     if (!items.length) return '';
     const isOpen = isCur || !!store.open[key];
-    return '<div class="side-sec ' + cls + (isOpen ? ' open' : '') + '"><div class="side-st"><a href="' + href + '" class="side-sn' + (cur === href ? ' on' : '') + '"><span class="dot" aria-hidden="true"></span>' + label + '</a>' +
-      '<button type="button" class="side-tog" data-tog="' + key + '" aria-expanded="' + isOpen + '" aria-label="' + (isOpen ? 'Cerrar' : 'Abrir') + ' ' + label + '"><small>' + items.filter(x => x.done).length + '/' + items.length + '</small><span class="chev" aria-hidden="true"></span></button></div>' +
-      '<ol class="side-ls">' + items.map(x => '<li><a href="' + x.href + '" class="' + (x.on ? 'on' : '') + (x.done ? ' read' : '') + '"' + (x.on ? ' aria-current="page"' : '') + '><span class="n">' + (x.done ? '✓' : x.n) + '</span><span>' + x.title + '</span></a></li>').join('') + '</ol></div>';
+    return secRow(cls, href, label, items.filter(x => x.done).length, items.length, key, isOpen, items.map(x => '<li><a href="' + x.href + '" class="' + (x.on ? 'on' : '') + (x.done ? ' read' : '') + '"' + (x.on ? ' aria-current="page"' : '') + '><span class="n">' + (x.done ? '✓' : x.n) + '</span><span>' + x.title + '</span></a></li>').join(''), cur);
   }
   function sideTps(p, r, cur) {
     const ts = tpOf(p);
@@ -133,6 +154,8 @@
     return sideBlock('ex-' + p, 'sec-examenes', '#/examenes/' + p, 'Parciales: parte práctica resuelta', xs.map((e, i) => ({ href: '#/examen/' + e.id, n: i + 1, title: e.short || e.title, on: curEx === e, done: !!store.ex[e.id] })), cur, !!(curEx && curEx.parc === p));
   }
   side.addEventListener('click', e => {
+    const tb = e.target.closest('[data-tab]');
+    if (tb) { store.tab = tb.dataset.tab; sideTabKey = location.hash || '#/'; save(); renderSide(route()); return; }
     const t = e.target.closest('[data-tog]');
     if (t) {
       const s = t.dataset.tog, el = t.closest('.side-sec');
@@ -650,7 +673,7 @@
   }
   function sideQz(p, r, cur) {
     const zs = qzOfParc(p), curQ = r.name === 'quiz' && qzById[r.arg] ? qzById[r.arg] : null;
-    return sideBlock('qz-' + p, 'sec-examenes', '#/parciales/' + p, 'Quizzes', zs.map(z => ({ href: '#/quiz/' + z.id, n: z.n, title: z.short, on: curQ === z, done: (store.best[z.id] || 0) >= 70 })), cur, !!(curQ && SECS[curQ.sec].p === p) || r.name === 'parciales' && r.arg === p);
+    return sideBlock('qz-' + p, 'sec-quizzes', '#/parciales/' + p, 'Quizzes', zs.map(z => ({ href: '#/quiz/' + z.id, n: z.n, title: z.short, on: curQ === z, done: (store.best[z.id] || 0) >= 70 })), cur, !!(curQ && SECS[curQ.sec].p === p) || r.name === 'parciales' && r.arg === p);
   }
 
   // ---------- Router ----------

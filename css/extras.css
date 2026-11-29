@@ -246,3 +246,29 @@ table.pt td.ok { color: var(--ok); font-weight: 600; } table.pt td.bad { color: 
 .ej-enun-tag { border-radius: 0; text-transform: uppercase; }
 .ej-enun.parcial .ej-enun-tag { background: none; color: var(--ink-2); }
 .ej-badge.parcial { background: transparent; color: var(--ink-2); border: 1px solid var(--line); }
+
+/* ---- barra lateral: un parcial a la vez, lista numerada con avance ---- */
+.side { padding: 14px 12px 48px; }
+.side-link { gap: 10px; padding: 8px 10px; border-radius: 9px; color: var(--ink-2); font-weight: 500; }
+.side-link:hover { color: var(--ink); }
+.side-link.on { background: var(--surface-2); color: var(--ink); }
+.side-link .si { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; font-size: 0; }
+.side-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; background: var(--surface-2); border-radius: 12px; margin: 14px 0 8px; }
+.side-tabs button { border: 0; background: transparent; color: var(--ink-2); font: 600 .9rem var(--sans); padding: 9px 6px; border-radius: 9px; cursor: pointer; }
+.side-tabs button:hover { color: var(--ink); }
+.side-tabs button.on { background: var(--brand); color: var(--on-brand); }
+.side-parc { margin: 0; padding: 0; border-top: 0; }
+.side-sec { margin: 0; border-bottom: 1px solid var(--line); }
+.side-sec:last-of-type { border-bottom: 0; }
+.side-st { position: relative; }
+.side-sn { gap: 10px; padding: 9px 8px 13px; font-weight: 500; border-radius: 10px; }
+.side-sn.on { background: var(--surface-2); color: var(--ink); }
+.sn-n { flex: none; width: 26px; height: 26px; border-radius: 7px; display: grid; place-items: center; background: var(--accent); color: var(--accent-ink); font: 700 .8rem var(--sans); }
+.sn-t { line-height: 1.25; }
+.side-tog { padding: 6px 8px 10px 4px; }
+.sn-bar { position: absolute; left: 44px; right: 8px; bottom: 5px; height: 3px; border-radius: 99px; background: var(--surface-2); overflow: hidden; pointer-events: none; }
+.sn-bar i { display: block; height: 100%; background: var(--accent); border-radius: 99px; }
+.side-ls { margin: 0 0 10px 22px; border-left: 0; padding-left: 0; }
+.side-ls a.on { background: var(--surface-2); color: var(--ink); }
+.side-ls a.on .n { background: var(--accent); color: var(--accent-ink); }
+.side-sim { margin-top: 6px; }

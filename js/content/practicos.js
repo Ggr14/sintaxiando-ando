@@ -22,7 +22,7 @@
     title: 'Primer parcial · 13/08/2026 · Tema C', sub: 'Lenguajes, compilación, gramáticas regulares, autómatas finitos y jerarquía de Chomsky.',
     temas: ['Lenguajes', 'Compilación', 'GR', 'AF', 'Chomsky'],
     problemas: [
-      { pts: '0,20', titulo: '1) Niveles de error en sentencias de C',
+      { pts: '0,20', titulo: 'Niveles de error en sentencias de C',
         enun: html`<p>Dadas las siguientes sentencias en lenguaje C, emparejar según corresponda a errores de nivel léxico, sintáctico, semántico o pragmático: a) <code>int Num; Num=45; Exp=(Num+45)/(Num-45);</code> · b) <code>int Cont=100; while (true) {Cont--};</code> · c) <code>int Cont=0; while ("true") {Cont++};</code> · d) <code>int Num; char Cad[10]; Num = Cad;</code></p>`,
         resp: html`<p>a) Pragmático (también semántico) · b) Pragmático · c) Semántico · d) Semántico.</p>`,
         sol: pasos([
@@ -104,7 +104,7 @@
           ['b) Mayor tipo', html`<p>Todas las reglas tienen un único no terminal a la izquierda y, a la derecha, un no terminal como prefijo seguido de terminales (S → Bxx, B → Cx, C → By) o solo terminales (A → yy), y B → A es de redenominación. Todas del mismo lado: es regular por izquierda, de <strong>tipo 3</strong>.</p>`],
           ['b) Lenguaje', html`<p>A = yy. B = A + C(x + y) y C = B(x + y), entonces B = yy + B(x + y)(x + y). Por el lema de Arden: B = yy((x + y)(x + y))*. Y S = B.xx:</p>${res`L = yy((x+y)(x+y))*xx: yy, seguido de un número par de símbolos x o y, y xx`}`]
         ]) },
-      { pts: '2,00', titulo: '12) Minimizar el AFD',
+      { pts: '2,00', titulo: 'Minimizar el AFD',
         enun: html`<p>Minimizar el siguiente AFD (Σ = {x, y}, inicial A, finales C, G, J y K):</p>${pre('     x  y\n→ A  H  G\n  B  K  H\n* C  B  E\n  D  G  J\n  E  M  G\n  F  E  A\n* G  L  F\n  H  C  B\n  I  A  K\n* J  D  C\n* K  H  L\n  L  F  G\n  M  L  A')}`,
         resp: html`<p>AFD mínimo de ${m12.graph.states.length} estados. Clases: ${cls12.join(' ')}.</p>`,
         sol: pasos([
@@ -112,7 +112,7 @@
           ['Particiones sucesivas', html`<ol>${m12.steps.map(x => '<li>' + esc(x.t) + '</li>').join('')}</ol><p>Se repite hasta que la partición no cambia.</p>`],
           ['AFD mínimo', html`<p>Cada clase es un estado: ${cls12.join(', ')}.</p>${tablaAFD(m12.graph, id => cls12[+id.slice(1)])}${U.ver('Verificado con el simulador: el AFD mínimo acepta exactamente las mismas palabras que el original y no se puede reducir más.')}${res`AFD mínimo de ${m12.graph.states.length} estados`}`]
         ]) },
-      { pts: '2,00', titulo: '13) Obtener una GR y una ER para el AFD',
+      { pts: '2,00', titulo: 'Obtener una GR y una ER para el AFD',
         enun: html`<p>Obtener una gramática regular y una expresión regular para el AFD (Σ = {a, b, c}, inicial P, finales P e Y):</p>${pre('     a  b  c\n→*P  Y  Q  X\n   Q  X  X  T\n   R  P  X  R\n   T  T  Q  X\n   X  X  X  X\n  *Y  P  Y  R')}`,
         resp: html`<p>GR: P → aY | λ, Y → aP | bY | cR | λ, R → aP | cR. ER: ${er13}</p>`,
         sol: pasos([
@@ -165,7 +165,7 @@
     title: 'Evaluación práctica · 2021 · Tema 25', sub: 'Minimizar un AFD, GR y ER de un AFD, MEF que detecta secuencias, operación entre AF, Thompson y AFD desde un AF-λ; todo comprobado con el motor de autómatas.',
     temas: ['AFD', 'Minimización', 'GR y ER', 'MEF', 'Operaciones con AF', 'Thompson', 'AF-λ'],
     problemas: [
-      { pts: '', titulo: '1) Minimizar el AFD',
+      { pts: '', titulo: 'Minimizar el AFD',
         enun: html`<p>Minimizar el siguiente AFD (Σ = {x, y}, inicial A; finales A, D, F y J):</p>${pre('       x  y\n→* A   B  K\n   B   I  A\n   C   H  B\n*  D   H  C\n   E   A  F\n*  F   E  A\n   G   K  I\n   H   K  D\n   I   K  B\n*  J   D  A\n   K   H  D')}`,
         resp: html`<p>AFD mínimo de ${t25m1.graph.states.length} estados: ${t25c1.join(' ')}.</p>`,
         sol: pasos([
@@ -173,7 +173,7 @@
           ['Particiones sucesivas', html`<ol>${t25m1.steps.slice(1).map(x => '<li>' + esc(x.t) + '</li>').join('')}</ol><p>La última partición repite a la anterior: se termina.</p>`],
           ['AFD mínimo', html`<p>Estados: ${t25c1.join(', ')}.</p>${tablaAFD(t25m1.graph, id => t25c1[+id.slice(1)])}${t25ver(t25ok1)}${res`AFD mínimo de ${t25m1.graph.states.length} estados`}`]
         ]) },
-      { pts: '', titulo: '2) Obtener una GR y una ER para el AFD',
+      { pts: '', titulo: 'Obtener una GR y una ER para el AFD',
         enun: html`<p>Obtener una gramática regular y una expresión regular para el AFD (Σ = {x, y}, inicial T, final X):</p>${pre('       x  y\n→  T   U  W\n   U   U  U\n   W   Z  X\n*  X   Y  U\n   Y   X  Y\n   Z   T  Z')}`,
         resp: html`<p>GR: T → yW, W → xZ | yX, Z → xT | yZ, X → xY | λ, Y → xX | yY. ER: ${t25er2}</p>`,
         sol: pasos([
@@ -181,7 +181,7 @@
           ['Gramática regular', html`${pre(t25gr2)}<p>Cada transición q –t→ p da q → tp; el estado final X agrega X → λ.</p>${U.ver(t25grOk2 ? 'Verificado con el simulador: la gramática genera exactamente las palabras que acepta el AFD (todas hasta longitud 9).' : 'No coincide: revisar.')}`],
           ['Ecuaciones y lema de Arden', html`<p>Y = x.X + y.Y ⇒ Y = y*.x.X.</p><p>X = λ + x.Y = λ + x.y*.x.X ⇒ X = (x.y*.x)*.</p><p>Z = x.T + y.Z ⇒ Z = y*.x.T.</p><p>W = x.Z + y.X = x.y*.x.T + y.X.</p><p>T = y.W = y.x.y*.x.T + y.y.X ⇒ T = (y.x.y*.x)*.y.y.X.</p>${pre('ER: ' + t25er2)}${U.ver(t25eq2 ? 'Verificado con el simulador: la ER es equivalente al AFD dado.' : 'No equivalente: revisar.')}${res`${t25er2}`}`]
         ]) },
-      { pts: '', titulo: 'Diseñar una MEF que detecte xyx', lab: 'afd', labArg: 'xyx',
+      { pts: '', titulo: 'Variante simple: MEF que detecta solo xyx', lab: 'afd', labArg: 'xyx',
         enun: html`<p>Diseñar una MEF que detecte la ocurrencia de la secuencia <strong>xyx</strong> sobre Σ = {x, y}. Simular con JFLAP.</p>`,
         resp: html`<p>AFD de 4 estados con F = {q3}. Las 8 cadenas de prueba coinciden con el lenguaje.</p>`,
         sol: pasos([
@@ -189,7 +189,7 @@
           ['Transiciones', html`<p>Avanzan: q0 –x→ q1 –y→ q2 –x→ q3. Reinician: q0 –y→ q0, q2 –y→ q0. Conservan prefijo: q1 –x→ q1, q3 –x→ q1, q3 –y→ q2.</p>`],
           ['Comprobar con el simulador', html`<p>Abrí «Probalo en el simulador»: acepta xyx, xyxyx y xxyx; rechaza xy, yxy, xyxx y la palabra vacía.</p>${res`AFD completo de 4 estados verificado`}`]
         ]) },
-      { pts: '', titulo: '3) MEF que detecta xxyx y xyx (con salida distinta para cada una)',
+      { pts: '', titulo: 'MEF que detecta xxyx y xyx (con salida distinta para cada una)',
         enun: html`<p>Diseñar una MEF que detecte la ocurrencia de las secuencias <strong>xxyx</strong> y <strong>xyx</strong> sobre Σ = {x, y}. Se debe indicar con símbolos diferentes la ocurrencia de cada secuencia.</p>`,
         resp: html`<p>MEF de Moore de ${t25prefs.length} estados: la salida «A» marca xxyx y «B» marca xyx. Como xxyx termina en xyx, el estado q4 emite las dos.</p>`,
         sol: pasos([
@@ -197,7 +197,7 @@
           ['Transiciones', html`<p>Desde cada tramo, se agrega el símbolo leído y se queda con el sufijo más largo que sigue siendo prefijo. Por ejemplo, desde xyx con x queda «xx» (xyxx), y desde xxyx con y queda «xy».</p>${t25tab3}`],
           ['Detalle de la ocurrencia doble', html`<p>La palabra xxyx contiene a xyx como sufijo: al llegar a q4 ocurren las dos a la vez, y por eso la salida es «A y B». Una MEF de Mealy daría el mismo resultado poniendo las salidas en las transiciones.</p>${U.ver(t25ok3 ? 'Verificado con el simulador: se recorrieron todas las palabras de hasta 10 símbolos y la salida en cada posición coincide con las secuencias que terminan ahí.' : 'No coincide: revisar.')}${res`MEF de Moore de 7 estados con salidas A (xxyx) y B (xyx)`}`]
         ]) },
-      { pts: '', titulo: '4) Operación entre AF: A1 ∩ (~A2)',
+      { pts: '', titulo: 'Operación entre AF: A1 ∩ (~A2)',
         enun: html`<p>Resolver la operación indicada (Σ = {x, y}). A1: →A (x→A, y→B), *B (x→A, y→C), *C (x→B, y→C). A2: →*D (x→D, y→F), E (x→ –, y→F), *F (x→D, y→E). Operación: ( A1 ∩ (~A2) ).</p>`,
         resp: html`<p>Se completa A2, se complementa y se arma el producto con A1: ${t25prod.g.states.length} estados alcanzables.</p>`,
         sol: pasos([
@@ -205,14 +205,14 @@
           ['Complementar A2', html`<p>Los finales pasan a ser los no finales: ~A2 tiene como finales E y Z (D y F dejan de serlo).</p>`],
           ['Intersección con el producto', html`<p>Cada estado es un par (estado de A1, estado de ~A2) y es final solo si ambos lo son (A1 en B o C, y ~A2 en E o Z). Se parte de AD y se construyen solo los pares alcanzables:</p>${t25tab4}${t25ver(t25ok4)}${res`A1 ∩ ~A2 de ${t25prod.g.states.length} estados`}`]
         ]) },
-      { pts: '', titulo: '5) Método de Thompson para λ + x.y*.(y.x*.y + x)',
+      { pts: '', titulo: 'Método de Thompson para λ + x.y*.(y.x*.y + x)',
         enun: html`<p>Usando el método de Thompson, obtener un AF-λ que acepte el lenguaje representado por la ER: λ + x . y* . ( y . x* . y + x ). (De los ejercicios 4 y 5 el examen pedía resolver solo uno.)</p>`,
         resp: html`<p>AF-λ de ${t25l5.states.length} estados y ${t25l5.edges.length} transiciones, construido de adentro hacia afuera.</p>`,
         sol: pasos([
           ['Descomponer la ER', html`<p>Es la unión de λ con una concatenación: x · y* · ( (y · x* · y) + x ). Los elementos básicos son x, y, λ.</p>`],
           ['Construir de adentro hacia afuera', html`<ol><li>AF-λ de cada símbolo (dos estados unidos por x o por y).</li><li>x* : estado nuevo inicial y final, con λ hacia el AF de x y λ de vuelta, más el salto λ que permite no leer ninguna x. Lo mismo y* para y.</li><li>y · x* · y: se encadenan los tres con transiciones λ del final de uno al inicio del siguiente.</li><li>(y · x* · y) + x: estado inicial nuevo con λ hacia ambos AF y un estado final nuevo al que llegan con λ.</li><li>x · y* · (…): se encadenan con λ.</li><li>λ + (…): se agrega un estado inicial con λ hacia la rama vacía y hacia la rama principal, y un único final.</li></ol><p>Resultado: ${t25l5.states.length} estados y ${t25l5.edges.length} transiciones (con λ).</p>${t25ver(t25ok5)}${res`AF-λ de Thompson: ${t25l5.states.length} estados, ${t25l5.edges.length} transiciones`}`]
         ]) },
-      { pts: '', titulo: '6) AFD equivalente a un AF-λ',
+      { pts: '', titulo: 'AFD equivalente a un AF-λ',
         enun: html`<p>Obtener un AFD determinista equivalente para el AF-λ de la figura del examen, con Σ = {a, c}. Transiciones: q0 –λ→ q1, q8; q1 –λ→ q2, q5; q2 –c→ q3 –a→ q4 –λ→ q7; q5 –a→ q6 –λ→ q7; q7 –λ→ q1, q8; q8 –λ→ q9; q9 –λ→ q10, q12; q10 –c→ q11; q11 –λ→ q10, q12; q12 –λ→ q13; q13 –a→ q14 –λ→ q15 (inicial q0, final q15).</p>`,
         resp: html`<p>AFD de ${t25d6.graph.states.length} estados (con sumidero); acepta (c.a + a)*.c*.a. Mínimo: ${t25m6.graph.states.length} estados.</p>`,
         sol: pasos([
@@ -239,42 +239,42 @@
     title: 'Parcial pandemia 2021 · 1.er parcial Q4-6', sub: 'Diez preguntas de lenguajes, gramáticas y operaciones. El examen no mostraba las respuestas: se razonan acá y las gramáticas se comprueban con el simulador.',
     temas: ['Lenguajes', 'Gramáticas', 'Operaciones'],
     problemas: [
-      { pts: '1,00', titulo: '1) Gramática: sin «b» consecutivas', lab: 'gramatica',
+      { pts: '1,00', titulo: 'Gramática: sin «b» consecutivas', lab: 'gramatica',
         enun: html`<p>Encontrar una gramática que genere el lenguaje de todas las secuencias que no contengan «b» consecutivas, sobre Σ = {a, b}. Puede haber más de una correcta.</p>${listaOps(opsQ1)}`,
         resp: html`<p>Solo la primera: <code>${opsQ1[0]}</code>.</p>`,
         sol: pasos([
           ['Idea', html`<p>Después de una «b» solo puede venir una «a» o terminar la palabra. Por eso hay un no terminal X («acabo de leer una b») con X → aS | λ.</p>`],
           ['Revisar cada opción', html`${listaOps(opsQ1, okQ1)}<p>Las demás fallan: unas generan «bb» (por ejemplo S → bS), otras no generan palabras válidas como «b» o «ab».</p>${verG(okQ1)}${res`S → aS | bX | λ ; X → aS | λ`}`]
         ]) },
-      { pts: '1,00', titulo: '2) Lenguaje de mayor cardinalidad',
+      { pts: '1,00', titulo: 'Lenguaje de mayor cardinalidad',
         enun: html`<p>Indicar las operaciones cuyo resultado da el lenguaje de mayor cardinalidad, con L = {a, b}: (L²)* · ~(L²)*.L · (L²)*.L · todos tienen la misma cardinalidad.</p>`,
         resp: html`<p>Todos tienen la misma cardinalidad.</p>`,
         sol: pasos([
           ['Los tres son infinitos', html`<p>(L²)* son las palabras de longitud par: infinitas. (L²)*.L son las de longitud impar: infinitas. ~(L²)* es el complemento (las de longitud impar) y, concatenado con L, da las de longitud par ≥ 2: infinitas.</p>`],
           ['Cardinalidad', html`<p>Todos son subconjuntos infinitos de Σ*, que es numerable: tienen la misma cardinalidad (ℵ₀). Que uno «tenga más palabras» no cambia el cardinal.</p>${res`Todos tienen la misma cardinalidad`}`]
         ]) },
-      { pts: '1,00', titulo: '3) Secuencias que no contienen letras',
+      { pts: '1,00', titulo: 'Secuencias que no contienen letras',
         enun: html`<p>Para Σ = {a, b, 0, 1} y L2 = {λ, 1, 0}, determinar las expresiones que dan «todas las secuencias que no contienen letras»: (L2²)⁺ · (L2*)³ · L2⁺ · L2*.</p>`,
         resp: html`<p>Las cuatro.</p>`,
         sol: pasos([
           ['Objetivo', html`<p>Todas las palabras sobre {0, 1}, incluida λ: es {0, 1}*.</p>`],
           ['Cada expresión', html`<ul><li>L2* = {0, 1}* ✔.</li><li>L2⁺: como λ ∈ L2, L2⁺ = L2* ✔.</li><li>(L2*)³ = L2*·L2*·L2* = {0, 1}* ✔.</li><li>L2² = {λ, 0, 1, 00, 01, 10, 11} contiene λ, así que (L2²)⁺ = (L2²)* = {0, 1}* ✔.</li></ul>${res`Las cuatro son correctas`}`]
         ]) },
-      { pts: '1,00', titulo: '4) Estrella de L1 = {0, 10}',
+      { pts: '1,00', titulo: 'Estrella de L1 = {0, 10}',
         enun: html`<p>Dado L1 = {0, 10}, L1* está formado por todas las secuencias de 0 y 1 que terminan en 0 y que no tienen 1 consecutivos, e incluye además la palabra vacía. ¿Verdadero o falso?</p>`,
         resp: html`<p>Verdadero.</p>`,
         sol: pasos([
           ['Lo que genera', html`<p>Cada «1» viene pegado a un «0» detrás (10), así que no hay 1 seguidos y la palabra, si no es vacía, termina en 0.</p>`],
           ['Recíproco', html`<p>Toda palabra sin «11» que termina en 0 se parte en bloques 0 y 10. Y λ ∈ L1* siempre.</p>${res`Verdadero`}`]
         ]) },
-      { pts: '1,00', titulo: '5) Cardinalidad y potencia',
+      { pts: '1,00', titulo: 'Cardinalidad y potencia',
         enun: html`<p>Dados los lenguajes finitos L1 y L2, si la cardinalidad de L1 es mayor que la de L2, entonces siempre se cumple que la cardinalidad de L1ⁿ es mayor que la de L2ⁿ. ¿Verdadero o falso? Justificar si es falso.</p>`,
         resp: html`<p>Falso.</p>`,
         sol: pasos([
           ['Contraejemplo con n = 0', html`<p>L⁰ = {λ} para cualquier lenguaje: |L1⁰| = |L2⁰| = 1, aunque |L1| > |L2|. Entonces no se cumple «siempre».</p>`],
           ['Conclusión', html`<p>Alcanza un solo contraejemplo para refutar una afirmación con «siempre».</p>${res`Falso: con n = 0 ambos tienen una sola palabra (λ)`}`]
         ]) },
-      { pts: '1,00', titulo: '6) Secuencias de longitud 8 sobre {0, 1}',
+      { pts: '1,00', titulo: 'Secuencias de longitud 8 sobre {0, 1}',
         enun: html`<p>Para Σ = {a, b, 0, 1}, L1 = {a, b}, L2 = {λ, 1, 0} y L4 = {01, 10}, determinar las expresiones que dan «todas las secuencias de longitud igual a 8 formadas con 0 y 1»: L2⁸ − L2⁷ · L2⁸ · (L2 − L1*)⁸ · L4⁴.</p>`,
         resp: html`<p>L2⁸ − L2⁷ y (L2 − L1*)⁸.</p>`,
         sol: pasos([
@@ -283,7 +283,7 @@
           ['(L2 − L1*)⁸', html`<p>λ ∈ L1*, así que L2 − L1* = {0, 1}, y elevado a 8 son las de longitud 8 ✔.</p>`],
           ['L4⁴', html`<p>Son solo 16 palabras (bloques 01 o 10), no las 256 posibles ✘.</p>${res`L2⁸ − L2⁷ y (L2 − L1*)⁸`}`]
         ]) },
-      { pts: '1,00', titulo: '7) Rango de los exponentes de cⁿ·bᵐ·aᵖ', lab: 'gramatica',
+      { pts: '1,00', titulo: 'Rango de los exponentes de cⁿ·bᵐ·aᵖ', lab: 'gramatica',
         enun: html`<p>Dada la gramática S → Sa | Xbaa ; X → Xbb | Yc ; Y → Yc | λ y el patrón cⁿ·bᵐ·aᵖ, indicar el rango de los exponentes.</p>`,
         resp: html`<p>n ≥ 1, m impar, p > 1.</p>`,
         sol: pasos([
@@ -291,13 +291,13 @@
           ['Derivar S', html`<p>S → Sa | Xbaa genera X·b·aa·a* = cⁿ b^(2k+1) a^(2+j).</p>`],
           ['Rangos', html`<p>n ≥ 1 (está la «c» de X → Yc); m = 2k + 1 es impar; p = 2 + j ≥ 2, o sea p > 1.</p>${res`n ≥ 1, m impar, p > 1`}`]
         ]) },
-      { pts: '1,00', titulo: '8) Gramáticas con al menos dos «a» consecutivas', lab: 'gramatica',
+      { pts: '1,00', titulo: 'Gramáticas con al menos dos «a» consecutivas', lab: 'gramatica',
         enun: html`<p>Indicar las gramáticas que generan todas las cadenas sobre Σ = {a, b} que contengan al menos dos «a» consecutivas.</p>${listaOps(opsQ8)}`,
         resp: html`<p>La primera y la quinta.</p>`,
         sol: pasos([
           ['Revisar cada opción', html`${listaOps(opsQ8, okQ8)}<p>Las demás fallan, por ejemplo: la 2 genera «ab» (sin «aa»); la 3 solo genera palabras que terminan en «aa»; la 4 genera «b»; la 6 solo genera palabras que empiezan con «aa».</p>${verG(okQ8)}${res`1.ª y 5.ª`}`]
         ]) },
-      { pts: '1,00', titulo: '9) Estrella de Kleene y estrella positiva',
+      { pts: '1,00', titulo: 'Estrella de Kleene y estrella positiva',
         enun: html`<p>Decir cuáles afirmaciones son ciertas siempre: L* contiene la palabra vacía · Φ⁺ = Φ · L⁰ no está incluido en L⁺.</p>`,
         resp: html`<p>«L* contiene la palabra vacía» y «Φ⁺ = Φ».</p>`,
         sol: pasos([
@@ -305,7 +305,7 @@
           ['Φ⁺ = Φ', html`<p>Φ⁺ = Φ¹ ∪ Φ² ∪ … y concatenar con el vacío da vacío ✔.</p>`],
           ['L⁰ no incluido en L⁺', html`<p>Si λ ∈ L, entonces λ ∈ L⁺ y L⁰ = {λ} sí está incluido: no es cierto siempre ✘.</p>${res`1.ª y 2.ª`}`]
         ]) },
-      { pts: '1,00', titulo: '10) Secuencias con al menos una letra',
+      { pts: '1,00', titulo: 'Secuencias con al menos una letra',
         enun: html`<p>Para Σ = {a, b, 0, 1}, L1 = {a, b} y L2 = {λ, 1, 0}, determinar las expresiones que dan «todas las secuencias que contienen al menos una letra»: L2*·L1·L2* · L1·(L1 ∪ L2)* · ~(L2)* · (L1 ∪ L2)*·L1.</p>`,
         resp: html`<p>Solo ~(L2)*.</p>`,
         sol: pasos([

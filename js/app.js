@@ -130,7 +130,7 @@
   function sideExs(p, r, cur) {
     const xs = exOf(p);
     const curEx = r.name === 'examen' ? exById[r.arg] : null;
-    return sideBlock('ex-' + p, 'sec-examenes', '#/examenes/' + p, 'Prácticos resueltos', xs.map((e, i) => ({ href: '#/examen/' + e.id, n: i + 1, title: e.short || e.title, on: curEx === e, done: !!store.ex[e.id] })), cur, !!(curEx && curEx.parc === p));
+    return sideBlock('ex-' + p, 'sec-examenes', '#/examenes/' + p, 'Parciales: parte práctica resuelta', xs.map((e, i) => ({ href: '#/examen/' + e.id, n: i + 1, title: e.short || e.title, on: curEx === e, done: !!store.ex[e.id] })), cur, !!(curEx && curEx.parc === p));
   }
   side.addEventListener('click', e => {
     const t = e.target.closest('[data-tog]');
@@ -198,7 +198,7 @@
       P.secs.map(s => '<section class="sec-' + s + ' parc-sec"><h2 class="sub"><span class="glyph-inline" aria-hidden="true">' + SECS[s].glyph + '</span> <a href="#/' + s + '">' + SECS[s].name + '</a> <small class="muted">' + SECS[s].long + '</small></h2><ol class="lesson-list">' + ofSec(s).map(lessonRow).join('') + '</ol></section>').join('') +
       (qzOfParc(p).length ? '<section class="sec-examenes parc-sec"><h2 class="sub"><span class="glyph-inline" aria-hidden="true">✔</span> <a href="#/parciales/' + p + '">Quizzes</a></h2><p class="muted">' + qzOfParc(p).length + ' quizzes con ' + qzOfParc(p).reduce((a, z) => a + z.quiz.length, 0) + ' preguntas.</p><p><a class="btn" href="#/parciales/' + p + '">Ver los parciales</a></p></section>' : '') +
       (ts.length ? '<section class="sec-tps parc-sec"><h2 class="sub"><span class="glyph-inline" aria-hidden="true">✎</span> <a href="#/tps/' + p + '">TP y laboratorios</a></h2><div class="ej-grid">' + ts.map(tpCard).join('') + '</div></section>' : '') +
-      (xs.length ? '<section class="sec-examenes parc-sec"><h2 class="sub"><span class="glyph-inline" aria-hidden="true">✓</span> <a href="#/examenes/' + p + '">' + ('Prácticos resueltos') + '</a></h2><div class="ej-grid">' + xs.map(exCard).join('') + '</div></section>' : '') +
+      (xs.length ? '<section class="sec-examenes parc-sec"><h2 class="sub"><span class="glyph-inline" aria-hidden="true">✓</span> <a href="#/examenes/' + p + '">' + ('Parciales: parte práctica resuelta') + '</a></h2><div class="ej-grid">' + xs.map(exCard).join('') + '</div></section>' : '') +
       '<div class="row end"><a class="btn" href="#/quiz/sim-' + p + '">Simulacro del ' + P.short + ' [parte teórica] (20 preguntas)</a>' + (st.fail ? '<a class="btn ghost" href="#/quiz/repaso-' + p + '">Repasar las ' + st.fail + ' falladas</a>' : '') + '</div>';
   }
   function section(sec) {
@@ -275,7 +275,7 @@
   function examenesPage(p) {
     const ps = PARC[p] ? [p] : Object.keys(PARC);
     return (PARC[p] ? '<nav class="crumbs"><a href="#/' + p + '">' + PARC[p].name + '</a> / Exámenes</nav>' : '') +
-      page(PARC[p] ? PARC[p].short : 'Exámenes', 'Prácticos resueltos', 'Enunciados reales de la cátedra, transcriptos con los dibujos rehechos, y resueltos paso a paso. Intentá cada problema antes de abrir la resolución: así se entrena el parcial.',
+      page(PARC[p] ? PARC[p].short : 'Exámenes', 'Parciales: parte práctica resuelta', 'Enunciados reales de la cátedra, transcriptos con los dibujos rehechos, y resueltos paso a paso. Intentá cada problema antes de abrir la resolución: así se entrena el parcial.',
         ps.map(q => '<h2 class="sub">' + PARC[q].name + '</h2><div class="ej-grid">' + exOf(q).map(exCard).join('') + '</div>').join(''));
   }
   function examenPage(id) {
@@ -346,10 +346,13 @@
   }
 
   const labTile = k => '<a class="tile lab-tile sec-' + LABS[k].sec + '" href="#/lab/' + k + '"><span class="over">' + SECS[LABS[k].sec].name + (LABS[k].d3 ? ' · <b class="tag3d">3D</b>' : '') + '</span><h3>' + LABS[k].title + '</h3><p>' + LABS[k].desc + '</p></a>';
+  const editorHero = () => !LABS.editor ? '' : '<a class="lab-hero" href="#/lab/editor"><span class="over">Lo más completo · tipo JFLAP</span><h2>Entorno de autómatas</h2><p>Un lienzo único para dibujar, simular y convertir cualquier autómata de la materia: elegís el modelo, armás estados y transiciones y probás cadenas.</p>' +
+    '<ul><li><b>Tres modelos:</b> autómatas finitos (AFD, AFND, AF-λ), autómatas de pila y máquinas de Turing (una o varias cintas).</li><li><b>Simulación paso a paso</b> con el camino recorrido, la pila o las cintas a la vista, y prueba de varias cadenas a la vez.</li><li><b>Análisis:</b> tipo de autómata, determinismo, estados inaccesibles y tabla de transición.</li><li><b>Conversiones:</b> AFND → AFD por subconjuntos, minimización, equivalencia, complemento, AF → ER y GR, ER → AF por Thompson, y AP desde una gramática.</li><li><b>Ejemplos de la cátedra</b> listos para cargar y modificar.</li></ul><span class="btn">Abrir el entorno</span></a>';
   function labsPage() {
     return page('Simuladores', 'Para tocar y ver qué pasa', 'Cada ley de la materia en un simulador: cambiá los datos, mirá el movimiento y compará con lo que da la cuenta. Los marcados 3D se giran arrastrando y se acercan con la rueda del mouse.',
+      editorHero() +
       Object.keys(PARC).map(p => '<h2 class="sub">' + PARC[p].name + '</h2>' + PARC[p].secs.map(s => {
-        const ks = Object.keys(LABS).filter(k => !LABS[k].hidden && LABS[k].sec === s);
+        const ks = Object.keys(LABS).filter(k => !LABS[k].hidden && LABS[k].sec === s && k !== 'editor');
         return ks.length ? '<h3 class="sub3 sec-' + s + '"><span class="dot"></span>' + SECS[s].name + '</h3><div class="tiles">' + ks.map(labTile).join('') + '</div>' : '';
       }).join('')).join(''));
   }

@@ -206,3 +206,15 @@ table.pt td.ok { color: var(--ok); font-weight: 600; } table.pt td.bad { color: 
 .ed-edge .hit { fill: none; stroke: transparent; stroke-width: 14; cursor: pointer; }
 .ed-edge text { font: 600 13px var(--mono); fill: var(--ink); cursor: pointer; }
 .ed-edge.sel .line { stroke: var(--accent); stroke-width: 2.6; }
+
+/* Parciales de la cátedra: figuras, emparejar y completar */
+.qimg { margin: 10px 0 14px; text-align: center; }
+.qimg img { max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+.mtable { display: grid; gap: 8px; margin: 8px 0 14px; }
+.mrow { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.mrow.right { border-color: var(--ok); background: var(--ok-soft); } .mrow.wrong { border-color: var(--bad); background: var(--bad-soft); }
+.mrow .ml { overflow-wrap: anywhere; }
+.mrow select, .mrow input { font: 500 .95rem var(--sans); padding: 7px 9px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); min-width: 0; }
+.mrow .mfix { font-size: .88rem; color: var(--ok); font-weight: 600; }
+@media (max-width: 700px) { .mrow { grid-template-columns: 1fr; } }
+.qpre { background: var(--code-bg); color: var(--code-ink); padding: 10px 14px; border-radius: 8px; overflow-x: auto; font: 500 .88rem/1.5 var(--mono); }

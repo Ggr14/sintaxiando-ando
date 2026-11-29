@@ -110,8 +110,8 @@ body.side-open .bnav { z-index: 10; }
 
 /* ---------- Inicio E ---------- */
 .hero-e { padding: 8px 0 8px; }
-.big { margin: 0; font-weight: 800; font-size: clamp(2.5rem, 13vw, 5.6rem); line-height: 1.03; letter-spacing: -.035em; min-height: 1.1em; word-break: break-all; color: var(--ink); }
-.big .done, .big #dvf.done { color: var(--teo); }
+.hero-e .big { margin: 0; font-weight: 800; font-size: clamp(2.5rem, 13vw, 5.6rem); line-height: 1.03; letter-spacing: -.035em; min-height: 1.1em; word-break: break-all; color: var(--ink); }
+.hero-e .big .done, .hero-e .big #dvf.done { color: var(--teo); }
 #dvf.done { color: var(--teo); }
 .nt { display: inline-block; font: 800 .5em var(--sans); letter-spacing: 0; color: var(--on-c); background: var(--pra); border-radius: .3em; padding: 0 .35em; vertical-align: .18em; margin-left: .06em; animation: ntb 1s steps(2) infinite; }
 @keyframes ntb { 50% { opacity: .55; } }

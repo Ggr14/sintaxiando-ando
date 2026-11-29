@@ -162,7 +162,7 @@
     };
     const last = store.last && byId[store.last];
     const nf = Object.keys(store.fail).filter(q => qById[q]).length;
-    const featured = ['afd', 'er', 'gramatica', 'ap'].filter(k => LABS[k]);
+    const featured = ['editor', 'afd', 'gramatica', 'mt'].filter(k => LABS[k]);
     return '<section class="hero"><div class="hero-txt"><p class="over">Guía de estudio de Sintaxis y Semántica de los Lenguajes · UTN-FRT</p><h1>Sintaxiando</h1>' +
       '<p class="lead">La teoría de la cátedra, los parciales con la respuesta explicada al instante, los TP y laboratorios con la defensa resuelta y ' + nLabs() + ' simuladores para comprobar cada autómata, gramática y expresión.</p>' +
       (last ? '<a class="resume sec-' + last.sec + '" href="#/leccion/' + last.id + '"><span class="over">Seguí donde dejaste</span><b>' + last.title + '</b><small>' + SECS[last.sec].name + ' · lección ' + last.n + '</small></a>' : '') + '</div>' +

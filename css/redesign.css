@@ -277,7 +277,7 @@ body[data-sec="examenes"], .sec-examenes { --accent: var(--pra); --accent-ink: v
 .rule, .note, .resume, .prose blockquote, ol.bl li, .eq, .st-note, .warn-msg, .ok-msg, .bad-msg {
   border: 1.5px solid color-mix(in srgb, var(--accent) 40%, var(--line)); border-radius: 12px; }
 .ok-msg { border-color: var(--ok); } .bad-msg { border-color: var(--bad); } .warn-msg { border-color: var(--warn); }
-.tile, .ej-card, .prob, .pa-card, .cheat section { border: 1.5px solid color-mix(in srgb, var(--accent) 38%, var(--line)); border-radius: 14px; }
+.prob, .pa-card, .cheat section { border: 1.5px solid color-mix(in srgb, var(--accent) 38%, var(--line)); border-radius: 14px; }
 
 /* Letra mínima de 12 px */
 .ej-badge, .ej-cs span, .tag, .bnav a, .bnav button, .side-h, .sn-bar + *, .badge, .chip { font-size: max(.75rem, 12px); }

@@ -104,7 +104,8 @@
       };
     }
   };
-  const MODELS = { af: modelAF, ap: modelAP };
+  const MODELS = Object.assign({ af: modelAF, ap: modelAP }, window.EDITOR_MODELS || {});
+  Object.keys(window.EDITOR_EXAMPLES || {}).forEach(k => { EXAMPLES[k] = window.EDITOR_EXAMPLES[k]; });
 
   LABS.editor = {
     title: 'Entorno de autómatas (tipo JFLAP)', sec: 'automatas', desc: 'Dibujá autómatas finitos y autómatas de pila, simulalos, analizalos y convertilos: subconjuntos, minimización, expresión regular, criterios de aceptación y AP desde una gramática.',
@@ -130,7 +131,7 @@
       const stateOf = id => g.states.find(s => s.id === id), edgeOf = (a, b) => g.edges.find(e => e.from === a && e.to === b);
       const out = html => { $('#ed-out').innerHTML = html; };
       const guard = () => { if (!g.states.length) { out('<p class="bad-msg">El lienzo está vacío.</p>'); return false; } if (!g.states.some(s => s.i)) { out('<p class="bad-msg">Marcá un estado inicial.</p>'); return false; } return true; };
-      const load = ng => { const m = ng.model || g.model; g = ng; g.model = m; g.opts = ng.opts || (m === 'ap' ? { stack0: 'Z', mode: 'final' } : {}); sel = null; sim = null; simPos = 0; edgeFrom = null; setup(); };
+      const load = ng => { const m = ng.model || g.model; g = ng; g.model = m; g.opts = ng.opts || (m === 'ap' ? { stack0: 'Z', mode: 'final' } : MODELS[m].defaultOpts ? MODELS[m].defaultOpts() : {}); sel = null; sim = null; simPos = 0; edgeFrom = null; setup(); };
       const ctx = { $, get: () => g, out, push, load, guard, copy };
 
       // ---------- dibujo ----------
@@ -167,7 +168,7 @@
           $('#p-i').onchange = e => { push(); s.i = e.target.checked; draw(); }; $('#p-f').onchange = e => { push(); s.f = e.target.checked; draw(); };
         } else if (sel && sel.t === 'e' && g.edges.find(x => x.id === sel.id)) {
           const e = g.edges.find(x => x.id === sel.id), ap = g.model === 'ap';
-          box.innerHTML = '<b>Transición ' + esc(e.from) + ' → ' + esc(e.to) + '</b><label class="sl-mini">' + (ap ? 'lee,saca,pone (varias con «;»)' : 'Símbolos (con coma; λ para lambda)') + ' <input class="afd-in" id="p-lab" value="' + esc(e.label) + '" style="width:100%"></label>' + (ap ? '<p class="lab-note" style="margin:4px 0 0">λ = nada · Δ = fin de cadena · pila con el tope a la izquierda</p>' : '');
+          box.innerHTML = '<b>Transición ' + esc(e.from) + ' → ' + esc(e.to) + '</b><label class="sl-mini">' + (M().edgeLabel || (ap ? 'lee,saca,pone (varias con «;»)' : 'Símbolos (con coma; λ para lambda)')) + ' <input class="afd-in" id="p-lab" value="' + esc(e.label) + '" style="width:100%"></label>' + (ap ? '<p class="lab-note" style="margin:4px 0 0">λ = nada · Δ = fin de cadena · pila con el tope a la izquierda</p>' : (M().edgeNote ? '<p class="lab-note" style="margin:4px 0 0">' + M().edgeNote + '</p>' : ''));
           $('#p-lab').oninput = ev => { e.label = ev.target.value; save(); analysis(); const t = svg.querySelector('[data-e="' + e.id + '"] text'); if (t) t.textContent = e.label || 'λ'; };
           $('#p-lab').onchange = () => { push(); draw(); };
           if (pending === e.id) { pending = null; $('#p-lab').focus(); $('#p-lab').select(); }
@@ -179,8 +180,9 @@
       const word = () => $('#ed-in').value.replace(/[λ\s]/g, '');
       const simView = () => {
         if (!sim) { $('#ed-sim').innerHTML = ''; return; }
-        const w = word(), s = sim.steps[simPos], last = simPos === sim.steps.length - 1;
-        $('#ed-sim').innerHTML = '<div class="afd-tape"><span class="afd-cells">' + (w ? [...w].map((c, k) => '<b class="' + (k < s.pos ? 'past' : k === s.pos ? 'now' : '') + '">' + esc(c) + '</b>').join('') : '<b>λ</b>') + '</span><span class="afd-res ' + (last ? (sim.accepted ? 'ok' : 'bad') : '') + '">' + (last ? esc(sim.summary) : 'Paso ' + simPos + ' de ' + (sim.steps.length - 1)) + '</span></div><p class="lab-note" style="margin:4px 0 0">' + s.detail + '</p>';
+        const w = word(), s = sim.steps[simPos], last = simPos === sim.steps.length - 1, det = typeof s.detail === 'function' ? s.detail() : s.detail;
+        const status = '<span class="afd-res ' + (last ? (sim.accepted ? 'ok' : 'bad') : '') + '">' + (last ? esc(sim.summary) : 'Paso ' + simPos + ' de ' + (sim.steps.length - 1)) + '</span>';
+        $('#ed-sim').innerHTML = M().noTape ? '<div class="afd-tape">' + status + '</div><div>' + det + '</div>' : '<div class="afd-tape"><span class="afd-cells">' + (w ? [...w].map((c, k) => '<b class="' + (k < s.pos ? 'past' : k === s.pos ? 'now' : '') + '">' + esc(c) + '</b>').join('') : '<b>λ</b>') + '</span>' + status + '</div><p class="lab-note" style="margin:4px 0 0">' + det + '</p>';
       };
       const start = () => { sim = M().simulate(g, word()); };
       $('#ed-step').onclick = () => { if (!sim) { start(); simPos = 0; } else if (simPos < sim.steps.length - 1) simPos++; draw(); };
@@ -196,7 +198,7 @@
         if (tool === 'edge' && ns) {
           const id = ns.dataset.s;
           if (!edgeFrom) { edgeFrom = id; draw(); return; }
-          push(); let e = edgeOf(edgeFrom, id); if (!e) { e = { id: 'e' + Date.now().toString(36) + g.edges.length, from: edgeFrom, to: id, label: M().defaultLabel }; g.edges.push(e); } sel = { t: 'e', id: e.id }; pending = e.id; edgeFrom = null; draw(); return;
+          push(); let e = edgeOf(edgeFrom, id); if (!e) { e = { id: 'e' + Date.now().toString(36) + g.edges.length, from: edgeFrom, to: id, label: typeof M().defaultLabel === 'function' ? M().defaultLabel(g) : M().defaultLabel }; g.edges.push(e); } sel = { t: 'e', id: e.id }; pending = e.id; edgeFrom = null; draw(); return;
         }
         if (ns) { sel = { t: 's', id: ns.dataset.s }; if (tool === 'move') { const s = stateOf(ns.dataset.s); drag = { s, dx: p.x - s.x, dy: p.y - s.y, moved: false }; svg.setPointerCapture(ev.pointerId); } draw(); return; }
         if (ne) { sel = { t: 'e', id: ne.dataset.e }; draw(); return; }
@@ -221,6 +223,7 @@
         el.querySelectorAll('[data-o]').forEach(b => { b.onclick = () => o.run(b.dataset.o); });
         if (o.bindExtra) o.bindExtra();
         $('#ed-opts').innerHTML = M().optsHtml ? '<div class="ed-box" style="padding-top:2px">' + M().optsHtml + '</div>' : '';
+        if (M().bindOpts) M().bindOpts(g, { $, redraw: () => { sim = null; draw(); }, load, push });
         if (g.model === 'ap') {
           if (g.opts.stack0 === undefined) g.opts.stack0 = 'Z'; if (!g.opts.mode) g.opts.mode = 'final';
           $('#ap-z').value = g.opts.stack0; $('#ap-mode').value = g.opts.mode;

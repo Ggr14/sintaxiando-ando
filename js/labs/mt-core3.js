@@ -6,8 +6,8 @@
   const T = root.MTC, BL = T.BL;
   const byState = m => { if (!m._by) { m._by = new Map(); m.rules.forEach(r => { if (!m._by.has(r[0])) m._by.set(r[0], []); m._by.get(r[0]).push(r); }); } return m._by; };
   function startM(m, w) {
-    const ini = m.init(w);
-    return { tapes: ini.map(s => { const c = new Map(); [...s].forEach((x, i) => c.set(i, x)); return c; }), heads: ini.map(() => 0), q: m.start, steps: 0, multi: true };
+    const ini = m.init ? m.init(w) : Array.from({ length: m.tapes }, (_, i) => (i === 0 ? w : ''));
+    return { tapes: ini.map((s, i) => { const c = new Map(); (i === 0 && m.encode ? m.encode(w) : [...s]).forEach((x, k) => c.set(k, x)); return c; }), heads: ini.map(() => 0), q: m.start, steps: 0, multi: true };
   }
   const read = (st, i) => (st.tapes[i].has(st.heads[i]) ? st.tapes[i].get(st.heads[i]) : BL);
   function stepM(m, st) {

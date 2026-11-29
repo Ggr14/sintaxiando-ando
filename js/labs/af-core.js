@@ -44,7 +44,8 @@
     N.Q.forEach(i => { if (!layer.has(i)) layer.set(i, 0); });
     const cols = {}; N.Q.forEach(i => { (cols[layer.get(i)] = cols[layer.get(i)] || []).push(i); });
     const nc = Math.max(...Object.keys(cols).map(Number)) + 1, dx = Math.min(150, (W - 120) / Math.max(1, nc - 1));
-    g.states.forEach(s => { const c = cols[layer.get(s.id)], k = c.indexOf(s.id); s.x = 70 + layer.get(s.id) * dx; s.y = H / 2 + (k - (c.length - 1) / 2) * 90; });
+    const maxc = Math.max(...Object.values(cols).map(c => c.length)), dy = Math.min(90, (H - 60) / Math.max(1, maxc - 1));
+    g.states.forEach(s => { const c = cols[layer.get(s.id)], k = c.indexOf(s.id); s.x = 70 + layer.get(s.id) * dx; s.y = H / 2 + (k - (c.length - 1) / 2) * dy; });
     return g;
   }
 

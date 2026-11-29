@@ -35,9 +35,9 @@
   --code-bg: #1b2130;
   --code-ink: #e8ecf5;
   --grid-line: rgba(29, 95, 214, 0.06);
-  --serif: 'Fraunces', Georgia, 'Times New Roman', serif;
-  --sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --mono: 'JetBrains Mono', ui-monospace, 'Cascadia Code', Consolas, monospace;
+  --serif: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+  --sans: 'Source Sans 3', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: 'Fira Code', ui-monospace, 'Cascadia Code', Consolas, monospace;
   --radius: 10px;
   --w: 1120px;
 }
@@ -812,3 +812,14 @@ table.jt tr.sel .pos, table.jt tr.sel .neg, table.jt tr.sel b, table.jt tr.sel s
 .me-s { color: var(--ink-2); font-size: .88rem; }
 .me-pop .gh-btn { justify-content: center; }
 .me-r { font-size: .8rem; color: var(--ink-2); word-break: break-word; }
+
+/* ---- Tema sobrio: un solo color de marca, fondos neutros y tipografía nueva ---- */
+:root { --brand: #3f5f8a; --bg: #f6f6f3; --surface: #ffffff; --surface-2: #efefea; --ink: #1c2430; --ink-2: #55606f; --line: #dcdcd5; --accent: var(--brand); --accent-soft: #e9eef5; --ok: #2f7a55; --ok-soft: #e3f1ea; --bad: #a9443d; --bad-soft: #f7e6e4; --warn: #7d5f16; --warn-soft: #f5ecd3; --code-bg: #1d222a; --grid-line: rgba(63, 95, 138, 0.05); --lenguajes: var(--brand); --compilacion: var(--brand); --regulares: var(--brand); --automatas: var(--brand); --gic: var(--brand); --pila: var(--brand); --turing: var(--brand); --oscilaciones: var(--brand); --ondas: var(--brand); --fluidos: var(--brand); --optica: var(--brand); --tps: var(--brand); --examenes: var(--brand); --parc-p1: var(--brand); --parc-p2: var(--brand); --parc-fin: var(--brand);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --brand: #8fa8cf; --bg: #15181d; --surface: #1c2026; --surface-2: #252a32; --ink: #e6e9ee; --ink-2: #a0a8b5; --line: #333944; --accent: var(--brand); --accent-soft: #232c3a; --ok: #7cc3a0; --ok-soft: #1a2f26; --bad: #e49a93; --bad-soft: #35201e; --warn: #d7b66a; --warn-soft: #332a14; --code-bg: #0f1215; --grid-line: rgba(143, 168, 207, 0.04); --lenguajes: var(--brand); --compilacion: var(--brand); --regulares: var(--brand); --automatas: var(--brand); --gic: var(--brand); --pila: var(--brand); --turing: var(--brand); --oscilaciones: var(--brand); --ondas: var(--brand); --fluidos: var(--brand); --optica: var(--brand); --tps: var(--brand); --examenes: var(--brand); --parc-p1: var(--brand); --parc-p2: var(--brand); --parc-fin: var(--brand);
+  }
+}
+:root[data-theme="dark"] { --brand: #8fa8cf; --bg: #15181d; --surface: #1c2026; --surface-2: #252a32; --ink: #e6e9ee; --ink-2: #a0a8b5; --line: #333944; --accent: var(--brand); --accent-soft: #232c3a; --ok: #7cc3a0; --ok-soft: #1a2f26; --bad: #e49a93; --bad-soft: #35201e; --warn: #d7b66a; --warn-soft: #332a14; --code-bg: #0f1215; --grid-line: rgba(143, 168, 207, 0.04); --lenguajes: var(--brand); --compilacion: var(--brand); --regulares: var(--brand); --automatas: var(--brand); --gic: var(--brand); --pila: var(--brand); --turing: var(--brand); --oscilaciones: var(--brand); --ondas: var(--brand); --fluidos: var(--brand); --optica: var(--brand); --tps: var(--brand); --examenes: var(--brand); --parc-p1: var(--brand); --parc-p2: var(--brand); --parc-fin: var(--brand);
+}
+.brand-mark { background: var(--brand) !important; }

@@ -234,3 +234,15 @@ table.pt td.ok { color: var(--ok); font-weight: 600; } table.pt td.bad { color: 
 .lab-hero p{margin:0 0 10px;color:var(--muted)}
 .lab-hero ul{margin:0 0 14px;padding-left:18px;display:grid;gap:4px}
 .lab-hero .btn{display:inline-block}
+
+/* ---- enunciados y problemas: sin recuadros de color ---- */
+.ej-enun { border: 0; border-left: 3px solid var(--line); border-radius: 0; background: transparent; padding: 4px 0 2px 16px; margin: 8px 0 6px; }
+.ej-enun-tag { position: static; display: block; background: none; color: var(--ink-2); padding: 0; margin: 0 0 4px; font: 600 .68rem var(--sans); letter-spacing: .1em; }
+.prob { border-top: 1px solid var(--line); }
+.prob-sol { border: 1px solid var(--line); background: var(--surface-2); }
+.ej-badge, .ej-badge.practica, .tag-p { background: transparent; color: var(--ink-2); border: 1px solid var(--line); }
+.lab-hero { border-left-color: var(--line); }
+.ej-enun.parcial, .ej-enun.practica { border: 0; border-left: 3px solid var(--line); background: transparent; }
+.ej-enun-tag { border-radius: 0; text-transform: uppercase; }
+.ej-enun.parcial .ej-enun-tag { background: none; color: var(--ink-2); }
+.ej-badge.parcial { background: transparent; color: var(--ink-2); border: 1px solid var(--line); }

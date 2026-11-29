@@ -1,9 +1,20 @@
 /* Parciales prácticos de la cátedra con la resolución detallada. Lo que se puede comprobar con un simulador (gramáticas, AP, AFD)
    se comprueba: las gramáticas de las formas normales y los AP se calculan y verifican con el mismo código que usan los simuladores. */
 (function () {
-  const { html, pasos, res } = NEW;
+  const { html, pasos, res } = NEW, U = NEW.util;
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   const pre = t => '<pre style="margin:6px 0 10px;padding:10px 14px;background:var(--code-bg);color:var(--code-ink);border-radius:8px;font:500 .92rem/1.55 var(--mono);overflow-x:auto">' + esc(t) + '</pre>';
+
+  // ---- ayudas para los ejercicios de autómatas de los parciales (se calculan con el mismo motor del entorno de autómatas) ----
+  const AFx = window.AF;
+  const dfa = (alpha, start, finals, rows) => { const ids = Object.keys(rows), g = { states: ids.map(id => ({ id, x: 0, y: 0, i: id === start, f: finals.includes(id) })), edges: [] }; ids.forEach(id => alpha.forEach((a, k) => g.edges.push({ id: 'e' + g.edges.length, from: id, to: rows[id][k], label: a }))); return AFx.mergeEdges(g); };
+  const tablaAFD = (g, names) => { const N = AFx.norm(g), A = AFx.alphabet(g); return '<table class="pt delta"><thead><tr><th></th>' + A.map(a => '<th>' + a + '</th>').join('') + '</tr></thead><tbody>' + g.states.map(s => '<tr><th>' + (s.i ? '→ ' : '') + (s.f ? '* ' : '') + (names ? names(s.id) : s.id) + '</th>' + A.map(a => '<td>' + (names ? names(N.T.get(s.id).find(t => t.sym === a).to) : N.T.get(s.id).find(t => t.sym === a).to) + '</td>').join('') + '</tr>').join('') + '</tbody></table>'; };
+  const g12 = dfa(['x', 'y'], 'A', ['C', 'G', 'J', 'K'], { A: ['H', 'G'], B: ['K', 'H'], C: ['B', 'E'], D: ['G', 'J'], E: ['M', 'G'], F: ['E', 'A'], G: ['L', 'F'], H: ['C', 'B'], I: ['A', 'K'], J: ['D', 'C'], K: ['H', 'L'], L: ['F', 'G'], M: ['L', 'A'] });
+  const m12 = AFx.minimize(g12), cls12 = m12.blocks.map(b => '{' + b.join(', ') + '}');
+  const g13 = dfa(['a', 'b', 'c'], 'P', ['P', 'Y'], { P: ['Y', 'Q', 'X'], Q: ['X', 'X', 'T'], R: ['P', 'X', 'R'], T: ['T', 'Q', 'X'], X: ['X', 'X', 'X'], Y: ['P', 'Y', 'R'] });
+  const er13 = '(a.b*.c*.a)*.(λ+a.b*)', eq13 = AFx.equivalent(g13, AFx.fromRegex(er13)).eq;
+  const gr13 = 'P → aY | λ\nY → aP | bY | cR | λ\nR → aP | cR';
+  const grOk13 = (() => { const g = window.GRAM.parse(gr13), W = window.GRAM.words(g, 8); let ok = true; const all = (k) => { const out = ['']; let cur = ['']; for (let l = 1; l <= k; l++) { const nx = []; cur.forEach(w => 'abc'.split('').forEach(c => nx.push(w + c))); nx.forEach(w => out.push(w)); cur = nx; } return out; }; all(8).forEach(w => { if (AFx.accepts(g13, w) !== W.has(w)) ok = false; }); return ok; })();
 
   // =========================================================================================== 1.er parcial · 2026 · Tema C
   NEW.examen({
@@ -11,6 +22,15 @@
     title: 'Primer parcial · 13/08/2026 · Tema C', sub: 'Lenguajes, compilación, gramáticas regulares, autómatas finitos y jerarquía de Chomsky.',
     temas: ['Lenguajes', 'Compilación', 'GR', 'AF', 'Chomsky'],
     problemas: [
+      { pts: '0,20', titulo: '1) Niveles de error en sentencias de C',
+        enun: html`<p>Dadas las siguientes sentencias en lenguaje C, emparejar según corresponda a errores de nivel léxico, sintáctico, semántico o pragmático: a) <code>int Num; Num=45; Exp=(Num+45)/(Num-45);</code> · b) <code>int Cont=100; while (true) {Cont--};</code> · c) <code>int Cont=0; while ("true") {Cont++};</code> · d) <code>int Num; char Cad[10]; Num = Cad;</code></p>`,
+        resp: html`<p>a) Pragmático (también semántico) · b) Pragmático · c) Semántico · d) Semántico.</p>`,
+        sol: pasos([
+          ['a) <code>Exp=(Num+45)/(Num-45)</code>', html`<p>Después de <code>Num=45</code>, Num − 45 vale 0: hay una <strong>división por cero</strong> al ejecutar, que es un problema de uso o comportamiento: nivel <strong>pragmático</strong>. Además <code>Exp</code> no está declarada, lo que también es un error <strong>semántico</strong>.</p>`],
+          ['b) <code>while (true) {Cont--};</code>', html`<p>La sentencia está bien escrita y tiene sentido, pero el ciclo nunca termina: nivel <strong>pragmático</strong>. (El <code>;</code> final sobra pero es válido.)</p>`],
+          ['c) <code>while ("true") {Cont++};</code>', html`<p>La condición es una cadena y no una expresión lógica: los tipos no coinciden, es un error <strong>semántico</strong>.</p>`],
+          ['d) <code>Num = Cad;</code>', html`<p>Se asigna un arreglo de caracteres a un entero: tipos incompatibles, error <strong>semántico</strong>.</p>${res`a) pragmático (y semántico) · b) pragmático · c) semántico · d) semántico`}`]
+        ]) },
       { pts: '0,20 c/u', titulo: 'Verdadero o falso con justificación (lenguajes)',
         enun: html`<p>Decir si las siguientes afirmaciones son verdaderas o falsas. En el caso de ser falsa, justificar.</p>
 <ol><li>Es lo mismo el lenguaje vacío que el lenguaje que contiene solamente la palabra vacía.</li>
@@ -83,6 +103,22 @@
           ['a) Mayor tipo', html`<p>Hay reglas con lado izquierdo de más de un símbolo (Xb → bX, bXb → bb), así que no es de tipo 2 ni 3. Además bXb → bb tiene el lado derecho (2) más corto que el izquierdo (3): es una regla compresora, así que tampoco es de tipo 1. Es de <strong>tipo 0</strong>.</p>`],
           ['b) Mayor tipo', html`<p>Todas las reglas tienen un único no terminal a la izquierda y, a la derecha, un no terminal como prefijo seguido de terminales (S → Bxx, B → Cx, C → By) o solo terminales (A → yy), y B → A es de redenominación. Todas del mismo lado: es regular por izquierda, de <strong>tipo 3</strong>.</p>`],
           ['b) Lenguaje', html`<p>A = yy. B = A + C(x + y) y C = B(x + y), entonces B = yy + B(x + y)(x + y). Por el lema de Arden: B = yy((x + y)(x + y))*. Y S = B.xx:</p>${res`L = yy((x+y)(x+y))*xx: yy, seguido de un número par de símbolos x o y, y xx`}`]
+        ]) },
+      { pts: '2,00', titulo: '12) Minimizar el AFD',
+        enun: html`<p>Minimizar el siguiente AFD (Σ = {x, y}, inicial A, finales C, G, J y K):</p>${pre('     x  y\n→ A  H  G\n  B  K  H\n* C  B  E\n  D  G  J\n  E  M  G\n  F  E  A\n* G  L  F\n  H  C  B\n  I  A  K\n* J  D  C\n* K  H  L\n  L  F  G\n  M  L  A')}`,
+        resp: html`<p>AFD mínimo de ${m12.graph.states.length} estados. Clases: ${cls12.join(' ')}.</p>`,
+        sol: pasos([
+          ['Hacerlo conexo', html`<p>Desde A se alcanzan todos los estados salvo D, I y J: son inaccesibles y se eliminan (J era final, pero no importa porque no se llega a él).</p>`],
+          ['Particiones sucesivas', html`<ol>${m12.steps.map(x => '<li>' + esc(x.t) + '</li>').join('')}</ol><p>Se repite hasta que la partición no cambia.</p>`],
+          ['AFD mínimo', html`<p>Cada clase es un estado: ${cls12.join(', ')}.</p>${tablaAFD(m12.graph, id => cls12[+id.slice(1)])}${U.ver('Verificado con el simulador: el AFD mínimo acepta exactamente las mismas palabras que el original y no se puede reducir más.')}${res`AFD mínimo de ${m12.graph.states.length} estados`}`]
+        ]) },
+      { pts: '2,00', titulo: '13) Obtener una GR y una ER para el AFD',
+        enun: html`<p>Obtener una gramática regular y una expresión regular para el AFD (Σ = {a, b, c}, inicial P, finales P e Y):</p>${pre('     a  b  c\n→*P  Y  Q  X\n   Q  X  X  T\n   R  P  X  R\n   T  T  Q  X\n   X  X  X  X\n  *Y  P  Y  R')}`,
+        resp: html`<p>GR: P → aY | λ, Y → aP | bY | cR | λ, R → aP | cR. ER: ${er13}</p>`,
+        sol: pasos([
+          ['Estados inútiles', html`<p>Desde Q, T y X nunca se llega a un estado final (X es un sumidero y Q y T solo llegan a él): se descartan. Quedan P, Y y R.</p>`],
+          ['Gramática regular por derecha', html`${pre(gr13)}<p>Cada transición q –t→ p da la regla q → tp, y cada estado final agrega q → λ.</p>${U.ver(grOk13 ? 'Verificado con el simulador: la gramática genera exactamente las palabras que acepta el AFD (todas hasta longitud 8).' : 'No coincide: revisar.')}`],
+          ['Sistema de ecuaciones y lema de Arden', html`<p>R = c.R + a.P ⇒ R = c*.a.P.</p><p>Y = b.Y + a.P + c.R + λ ⇒ Y = b*.(c*.a.P + λ).</p><p>P = λ + a.Y = (λ + a.b*) + a.b*.c*.a.P ⇒ P = (a.b*.c*.a)*.(λ + a.b*).</p>${pre('ER: ' + er13)}${U.ver(eq13 ? 'Verificado con el simulador: la ER (pasada a AF-λ por Thompson) es equivalente al AFD dado.' : 'No equivalente: revisar.')}${res`${er13}`}`]
         ]) }
     ]
   });

@@ -336,3 +336,27 @@ body[data-sec] .lk { color: var(--accent); }
   .lab-row { grid-template-columns: 150px 1fr auto; }
   .lab-row .lr-go { grid-column: 3; }
 }
+
+/* ---------- Portada del inicio: cartel ---------- */
+.hero-e.cartel { background-image: radial-gradient(color-mix(in srgb, var(--ink-2) 20%, transparent) 1px, transparent 1px); background-size: 22px 22px; margin: 0 -16px; padding: 8px 16px 6px; }
+.hero-e.cartel .big { font-size: clamp(2.4rem, 13.6vw, 10.5rem); line-height: .98; letter-spacing: -.045em; white-space: nowrap; word-break: normal; min-height: 1.05em; color: var(--teo); }
+.hero-e.cartel #dvf.done { color: var(--teo); }
+.hero-e.cartel .nt { background: var(--pra); }
+.hero-e.cartel .lead { font-size: clamp(1.05rem, 2.4vw, 1.3rem); max-width: 48ch; margin-top: 16px; }
+.hero-e.cartel .pg .form { font-weight: 800; font-size: clamp(2.6rem, 12vw, 5.6rem); letter-spacing: -.03em; line-height: 1; min-height: 1.1em; margin: 20px 0 4px; word-break: break-all; }
+.hero-e.cartel .fa { color: var(--teo); } .hero-e.cartel .fb { color: var(--qz); }
+.hero-e.cartel .fS { display: inline-block; background: var(--pra); color: var(--on-c); border-radius: .25em; padding: 0 .3em; margin: 0 .03em; font-size: .82em; }
+.hero-e.cartel .pg .row { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 6px; }
+.hero-e.cartel .pg .btn { min-height: 52px; padding: 0 22px; border-radius: 14px; font-weight: 800; font-size: 1rem; }
+.hero-e.cartel .pg .row .btn:first-child { grid-column: auto; }
+.hero-e.cartel .pg .btn.ghost { border-width: 2px; }
+.hero-e.cartel .dvr .lk { min-height: 44px; }
+.resume-e { display: grid; gap: 0; border-top: 1px solid var(--line); margin-top: 26px; padding-top: 0; }
+.resume-e a { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 12px; min-height: 60px; padding: 12px 2px; border-bottom: 1px solid var(--line); text-decoration: none; color: var(--ink); }
+.resume-e a small { display: block; color: var(--ink-2); font-weight: 600; font-size: .82rem; }
+.resume-e a b { color: var(--teo); font-weight: 700; font-size: 1.05rem; }
+.resume-e a.fail b { color: var(--qz); }
+.resume-e a i { display: grid; color: var(--ink-2); transition: transform .2s cubic-bezier(.2, .7, .2, 1); }
+.resume-e a i svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.resume-e a:hover i { transform: translateX(5px); }
+@media (min-width: 980px) { .hero-e.cartel { margin: 0 -32px; padding: 10px 32px 6px; } }

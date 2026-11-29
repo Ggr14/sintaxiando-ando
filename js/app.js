@@ -201,10 +201,11 @@
     const nf = Object.keys(store.fail).filter(q => qById[q]).length;
     const door = (href, t, d, c, extra) => '<a class="door" style="--c:var(' + c + ')" href="' + href + '"><b>' + t + '</b><span>' + d + '</span>' + (extra ? '<small>' + extra + '</small>' : '') + '<i aria-hidden="true">' + ico('ar') + '</i></a>';
     const pd = p => { const P = PARC[p], st = stats(ofParc(p)); return door('#/' + p, P.name, P.blurb, p === 'p1' ? '--compilacion' : '--gic', st.read + ' de ' + st.lessons + ' lecciones leídas'); };
-    return '<section class="hero-e"><h1 class="big" aria-label="Sintaxiando"><span id="dvf" aria-hidden="true">Sintaxiando</span></h1><p class="dvr" id="dvr" aria-hidden="true"></p>' +
+    const ar = '<i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i>';
+    return '<section class="hero-e cartel"><h1 class="big" aria-label="Sintaxiando"><span id="dvf" aria-hidden="true">Sintaxiando</span></h1><p class="dvr" id="dvr" aria-hidden="true"></p>' +
       '<p class="lead">Guía de estudio de Sintaxis y Semántica de los Lenguajes (UTN-FRT): la teoría de la cátedra, los parciales con la respuesta explicada y ' + nLabs() + ' simuladores. El título se arma aplicando reglas de una gramática; probá vos con <code>S → aSb | ab</code>.</p>' +
-      '<div class="pg"><p class="form" id="pgf" aria-live="polite"></p><div class="row"><button type="button" class="btn" id="pg1">Aplicar S → aSb</button><button type="button" class="btn ghost" id="pg2">Aplicar S → ab</button><button type="button" class="btn ghost" id="pg0">Empezar de nuevo</button></div><p class="muted" id="pgm"></p></div>' +
-      (last || nf ? '<p class="resume-e">' + (last ? '<a href="#/leccion/' + last.id + '">Seguí donde dejaste: <b>' + last.title + '</b></a>' : '') + (nf ? '<a href="#/quiz/repaso">Repasá tus ' + nf + (nf === 1 ? ' pregunta fallada' : ' preguntas falladas') + '</a>' : '') + '</p>' : '') + '</section>' +
+      '<div class="pg"><p class="form" id="pgf" aria-live="polite"></p><div class="row"><button type="button" class="btn" id="pg1">S → aSb</button><button type="button" class="btn ghost" id="pg2">S → ab</button><button type="button" class="btn ghost" id="pg0">Empezar de nuevo</button></div><p class="muted" id="pgm"></p></div>' +
+      (last || nf ? '<div class="resume-e">' + (last ? '<a href="#/leccion/' + last.id + '"><span><small>Seguí donde dejaste</small><b>' + last.title + '</b></span>' + ar + '</a>' : '') + (nf ? '<a class="fail" href="#/quiz/repaso"><span><small>Para repasar</small><b>Tus ' + nf + (nf === 1 ? ' pregunta fallada' : ' preguntas falladas') + '</b></span>' + ar + '</a>' : '') + '</div>' : '') + '</section>' +
       featCard() + '<h2 class="sub">Por dónde empezar</h2><div class="doors">' + pd('p1') + pd('p2') +
       door('#/parciales/p1', 'Quizzes de la cátedra', 'Los quizzes de Moodle con la respuesta explicada.', '--qz') +
       door('#/examenes', 'Parciales: parte práctica resuelta', 'Exámenes de años anteriores resueltos paso a paso.', '--pra') +
@@ -233,7 +234,7 @@
     const pf = document.getElementById('pgf'), pm = document.getElementById('pgm'), b1 = document.getElementById('pg1'), b2 = document.getElementById('pg2');
     const sup = n => String(n).replace(/\d/g, d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);
     const draw1 = () => {
-      pf.innerHTML = form.replace('S', NT);
+      pf.innerHTML = form.replace(/a/g, '<span class="fa">a</span>').replace(/b/g, '<span class="fb">b</span>').replace(/S/g, '<span class="fS">S</span>');
       const done = form.indexOf('S') < 0, n = form.length / 2;
       pm.textContent = done ? 'Generaste a' + sup(n) + 'b' + sup(n) + ', que pertenece al lenguaje. Probá otra.' : 'Elegí qué regla aplicar.';
       b1.disabled = done || form.length > 14; b2.disabled = done;

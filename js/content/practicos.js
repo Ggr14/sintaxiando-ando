@@ -161,7 +161,7 @@
 
   // =========================================================================================== 1.er parcial · 2021 · Tema 25
   NEW.examen({
-    id: 'p1-2021-t25', parc: 'p1', tipo: 'parcial', orden: 2, fecha: '2021-11-01', short: '2021 · Tema 25',
+    id: 'p1-2021-t25', parc: 'p1', tipo: 'parcial', orden: 11, fecha: '2021-11-01', short: '2021 · Tema 25',
     title: 'Evaluación práctica · 2021 · Tema 25', sub: 'Minimizar un AFD, GR y ER de un AFD, MEF que detecta secuencias, operación entre AF, Thompson y AFD desde un AF-λ; todo comprobado con el motor de autómatas.',
     temas: ['AFD', 'Minimización', 'GR y ER', 'MEF', 'Operaciones con AF', 'Thompson', 'AF-λ'],
     problemas: [
@@ -235,7 +235,7 @@
   const listaOps = (ops, ok) => '<ul>' + ops.map((t, i) => '<li>' + (ok ? (ok[i] ? '<strong>✔ ' : '✘ ') : '') + '<code>' + t + '</code>' + (ok && ok[i] ? '</strong>' : '') + '</li>').join('') + '</ul>';
   const verG = ok => U.ver('Verificado con el simulador de gramáticas: se compararon todas las palabras de hasta 8 símbolos de cada gramática con el lenguaje pedido. Generan exactamente ese lenguaje: la opción ' + (ok.map((v, i) => v ? i + 1 : 0).filter(Boolean).join(' y la ') || 'ninguna') + '.');
   NEW.examen({
-    id: 'p1-2021-pandemia', parc: 'p1', tipo: 'parcial', orden: 3, fecha: '2021-10-01', short: '2021 · Pandemia (Q4-6)',
+    id: 'p1-2021-pandemia', parc: 'p1', tipo: 'parcial', orden: 12, fecha: '2021-10-01', short: '2021 · Pandemia (Q4-6)',
     title: 'Parcial pandemia 2021 · 1.er parcial Q4-6', sub: 'Diez preguntas de lenguajes, gramáticas y operaciones. El examen no mostraba las respuestas: se razonan acá y las gramáticas se comprueban con el simulador.',
     temas: ['Lenguajes', 'Gramáticas', 'Operaciones'],
     problemas: [

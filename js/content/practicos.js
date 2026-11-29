@@ -140,6 +140,100 @@
     ]
   });
 
+  // =========================================================================================== 1.er parcial · 2021 (pandemia) · quiz Q4-6
+  // Las 10 preguntas del examen; el original no mostraba las respuestas: se razonan y las de gramáticas se comprueban por enumeración con el motor de gramáticas.
+  const gramSel = (opts, alpha, pred, K) => {
+    const all = [''], W = window.GRAM; let cur = ['']; for (let l = 1; l <= K; l++) { const nx = []; cur.forEach(w => [...alpha].forEach(a => nx.push(w + a))); nx.forEach(w => all.push(w)); cur = nx; }
+    return opts.map(t => { const ws = W.words(W.parse(t.replace(/;/g, '\n')), K); return all.every(w => ws.has(w) === pred(w)); });
+  };
+  const opsQ1 = ['S → aS | bX | λ ; X → aS | λ', 'S → aS | baS | λ', 'S → aS | bX ; X → aS | λ', 'S → aS | bX | λ ; X → aS', 'S → aS | bS | λ', 'S → aaS | baS | a | b | λ', 'S → aS | baS | a | b'];
+  const opsQ8 = ['S → abS | bS | aaX ; X → aX | bX | λ', 'S → aS | bS | aaX | λ ; X → aX | bX | a | b', 'S → aS | bS | aa', 'S → aS | bS | aaS | λ', 'S → aX | bS ; X → aY | bS ; Y → aY | bY | λ', 'S → aaX ; X → aX | bX | λ'];
+  const okQ1 = gramSel(opsQ1, 'ab', w => !/bb/.test(w), 8), okQ8 = gramSel(opsQ8, 'ab', w => /aa/.test(w), 8);
+  const listaOps = (ops, ok) => '<ul>' + ops.map((t, i) => '<li>' + (ok ? (ok[i] ? '<strong>✔ ' : '✘ ') : '') + '<code>' + t + '</code>' + (ok && ok[i] ? '</strong>' : '') + '</li>').join('') + '</ul>';
+  const verG = ok => U.ver('Verificado con el simulador de gramáticas: se compararon todas las palabras de hasta 8 símbolos de cada gramática con el lenguaje pedido. Generan exactamente ese lenguaje: la opción ' + (ok.map((v, i) => v ? i + 1 : 0).filter(Boolean).join(' y la ') || 'ninguna') + '.');
+  NEW.examen({
+    id: 'p1-2021-pandemia', parc: 'p1', tipo: 'parcial', orden: 3, fecha: '2021-10-01', short: '2021 · Pandemia (Q4-6)',
+    title: 'Parcial pandemia 2021 · 1.er parcial Q4-6', sub: 'Diez preguntas de lenguajes, gramáticas y operaciones. El examen no mostraba las respuestas: se razonan acá y las gramáticas se comprueban con el simulador.',
+    temas: ['Lenguajes', 'Gramáticas', 'Operaciones'],
+    problemas: [
+      { pts: '1,00', titulo: '1) Gramática: sin «b» consecutivas', lab: 'gramatica',
+        enun: html`<p>Encontrar una gramática que genere el lenguaje de todas las secuencias que no contengan «b» consecutivas, sobre Σ = {a, b}. Puede haber más de una correcta.</p>${listaOps(opsQ1)}`,
+        resp: html`<p>Solo la primera: <code>${opsQ1[0]}</code>.</p>`,
+        sol: pasos([
+          ['Idea', html`<p>Después de una «b» solo puede venir una «a» o terminar la palabra. Por eso hay un no terminal X («acabo de leer una b») con X → aS | λ.</p>`],
+          ['Revisar cada opción', html`${listaOps(opsQ1, okQ1)}<p>Las demás fallan: unas generan «bb» (por ejemplo S → bS), otras no generan palabras válidas como «b» o «ab».</p>${verG(okQ1)}${res`S → aS | bX | λ ; X → aS | λ`}`]
+        ]) },
+      { pts: '1,00', titulo: '2) Lenguaje de mayor cardinalidad',
+        enun: html`<p>Indicar las operaciones cuyo resultado da el lenguaje de mayor cardinalidad, con L = {a, b}: (L²)* · ~(L²)*.L · (L²)*.L · todos tienen la misma cardinalidad.</p>`,
+        resp: html`<p>Todos tienen la misma cardinalidad.</p>`,
+        sol: pasos([
+          ['Los tres son infinitos', html`<p>(L²)* son las palabras de longitud par: infinitas. (L²)*.L son las de longitud impar: infinitas. ~(L²)* es el complemento (las de longitud impar) y, concatenado con L, da las de longitud par ≥ 2: infinitas.</p>`],
+          ['Cardinalidad', html`<p>Todos son subconjuntos infinitos de Σ*, que es numerable: tienen la misma cardinalidad (ℵ₀). Que uno «tenga más palabras» no cambia el cardinal.</p>${res`Todos tienen la misma cardinalidad`}`]
+        ]) },
+      { pts: '1,00', titulo: '3) Secuencias que no contienen letras',
+        enun: html`<p>Para Σ = {a, b, 0, 1} y L2 = {λ, 1, 0}, determinar las expresiones que dan «todas las secuencias que no contienen letras»: (L2²)⁺ · (L2*)³ · L2⁺ · L2*.</p>`,
+        resp: html`<p>Las cuatro.</p>`,
+        sol: pasos([
+          ['Objetivo', html`<p>Todas las palabras sobre {0, 1}, incluida λ: es {0, 1}*.</p>`],
+          ['Cada expresión', html`<ul><li>L2* = {0, 1}* ✔.</li><li>L2⁺: como λ ∈ L2, L2⁺ = L2* ✔.</li><li>(L2*)³ = L2*·L2*·L2* = {0, 1}* ✔.</li><li>L2² = {λ, 0, 1, 00, 01, 10, 11} contiene λ, así que (L2²)⁺ = (L2²)* = {0, 1}* ✔.</li></ul>${res`Las cuatro son correctas`}`]
+        ]) },
+      { pts: '1,00', titulo: '4) Estrella de L1 = {0, 10}',
+        enun: html`<p>Dado L1 = {0, 10}, L1* está formado por todas las secuencias de 0 y 1 que terminan en 0 y que no tienen 1 consecutivos, e incluye además la palabra vacía. ¿Verdadero o falso?</p>`,
+        resp: html`<p>Verdadero.</p>`,
+        sol: pasos([
+          ['Lo que genera', html`<p>Cada «1» viene pegado a un «0» detrás (10), así que no hay 1 seguidos y la palabra, si no es vacía, termina en 0.</p>`],
+          ['Recíproco', html`<p>Toda palabra sin «11» que termina en 0 se parte en bloques 0 y 10. Y λ ∈ L1* siempre.</p>${res`Verdadero`}`]
+        ]) },
+      { pts: '1,00', titulo: '5) Cardinalidad y potencia',
+        enun: html`<p>Dados los lenguajes finitos L1 y L2, si la cardinalidad de L1 es mayor que la de L2, entonces siempre se cumple que la cardinalidad de L1ⁿ es mayor que la de L2ⁿ. ¿Verdadero o falso? Justificar si es falso.</p>`,
+        resp: html`<p>Falso.</p>`,
+        sol: pasos([
+          ['Contraejemplo con n = 0', html`<p>L⁰ = {λ} para cualquier lenguaje: |L1⁰| = |L2⁰| = 1, aunque |L1| > |L2|. Entonces no se cumple «siempre».</p>`],
+          ['Conclusión', html`<p>Alcanza un solo contraejemplo para refutar una afirmación con «siempre».</p>${res`Falso: con n = 0 ambos tienen una sola palabra (λ)`}`]
+        ]) },
+      { pts: '1,00', titulo: '6) Secuencias de longitud 8 sobre {0, 1}',
+        enun: html`<p>Para Σ = {a, b, 0, 1}, L1 = {a, b}, L2 = {λ, 1, 0} y L4 = {01, 10}, determinar las expresiones que dan «todas las secuencias de longitud igual a 8 formadas con 0 y 1»: L2⁸ − L2⁷ · L2⁸ · (L2 − L1*)⁸ · L4⁴.</p>`,
+        resp: html`<p>L2⁸ − L2⁷ y (L2 − L1*)⁸.</p>`,
+        sol: pasos([
+          ['L2⁸ − L2⁷', html`<p>L2ᵏ son las palabras binarias de longitud ≤ k (porque λ ∈ L2). Restar las de longitud ≤ 7 deja exactamente las de longitud 8 ✔.</p>`],
+          ['L2⁸', html`<p>Incluye las de longitud 0 a 8 ✘.</p>`],
+          ['(L2 − L1*)⁸', html`<p>λ ∈ L1*, así que L2 − L1* = {0, 1}, y elevado a 8 son las de longitud 8 ✔.</p>`],
+          ['L4⁴', html`<p>Son solo 16 palabras (bloques 01 o 10), no las 256 posibles ✘.</p>${res`L2⁸ − L2⁷ y (L2 − L1*)⁸`}`]
+        ]) },
+      { pts: '1,00', titulo: '7) Rango de los exponentes de cⁿ·bᵐ·aᵖ', lab: 'gramatica',
+        enun: html`<p>Dada la gramática S → Sa | Xbaa ; X → Xbb | Yc ; Y → Yc | λ y el patrón cⁿ·bᵐ·aᵖ, indicar el rango de los exponentes.</p>`,
+        resp: html`<p>n ≥ 1, m impar, p > 1.</p>`,
+        sol: pasos([
+          ['Derivar Y y X', html`<p>Y → Yc | λ genera c*. X → Xbb | Yc genera c*·c·(bb)* = cⁿ(bb)ᵏ con n ≥ 1.</p>`],
+          ['Derivar S', html`<p>S → Sa | Xbaa genera X·b·aa·a* = cⁿ b^(2k+1) a^(2+j).</p>`],
+          ['Rangos', html`<p>n ≥ 1 (está la «c» de X → Yc); m = 2k + 1 es impar; p = 2 + j ≥ 2, o sea p > 1.</p>${res`n ≥ 1, m impar, p > 1`}`]
+        ]) },
+      { pts: '1,00', titulo: '8) Gramáticas con al menos dos «a» consecutivas', lab: 'gramatica',
+        enun: html`<p>Indicar las gramáticas que generan todas las cadenas sobre Σ = {a, b} que contengan al menos dos «a» consecutivas.</p>${listaOps(opsQ8)}`,
+        resp: html`<p>La primera y la quinta.</p>`,
+        sol: pasos([
+          ['Revisar cada opción', html`${listaOps(opsQ8, okQ8)}<p>Las demás fallan, por ejemplo: la 2 genera «ab» (sin «aa»); la 3 solo genera palabras que terminan en «aa»; la 4 genera «b»; la 6 solo genera palabras que empiezan con «aa».</p>${verG(okQ8)}${res`1.ª y 5.ª`}`]
+        ]) },
+      { pts: '1,00', titulo: '9) Estrella de Kleene y estrella positiva',
+        enun: html`<p>Decir cuáles afirmaciones son ciertas siempre: L* contiene la palabra vacía · Φ⁺ = Φ · L⁰ no está incluido en L⁺.</p>`,
+        resp: html`<p>«L* contiene la palabra vacía» y «Φ⁺ = Φ».</p>`,
+        sol: pasos([
+          ['L* contiene λ', html`<p>L* = L⁰ ∪ L¹ ∪ …, y L⁰ = {λ}: siempre ✔.</p>`],
+          ['Φ⁺ = Φ', html`<p>Φ⁺ = Φ¹ ∪ Φ² ∪ … y concatenar con el vacío da vacío ✔.</p>`],
+          ['L⁰ no incluido en L⁺', html`<p>Si λ ∈ L, entonces λ ∈ L⁺ y L⁰ = {λ} sí está incluido: no es cierto siempre ✘.</p>${res`1.ª y 2.ª`}`]
+        ]) },
+      { pts: '1,00', titulo: '10) Secuencias con al menos una letra',
+        enun: html`<p>Para Σ = {a, b, 0, 1}, L1 = {a, b} y L2 = {λ, 1, 0}, determinar las expresiones que dan «todas las secuencias que contienen al menos una letra»: L2*·L1·L2* · L1·(L1 ∪ L2)* · ~(L2)* · (L1 ∪ L2)*·L1.</p>`,
+        resp: html`<p>Solo ~(L2)*.</p>`,
+        sol: pasos([
+          ['L2*·L1·L2*', html`<p>Tiene exactamente una letra (los demás símbolos son 0 o 1) ✘: «aa» queda afuera.</p>`],
+          ['L1·(L1 ∪ L2)*', html`<p>Siempre empieza con letra ✘: «1a» no se genera.</p>`],
+          ['~(L2)*', html`<p>L2* = {0, 1}*; su complemento en Σ* son las palabras que no están en {0, 1}*, es decir, las que tienen al menos una letra ✔.</p>`],
+          ['(L1 ∪ L2)*·L1', html`<p>Siempre termina en letra ✘: «a1» no se genera.</p>${res`~(L2)*`}`]
+        ]) }
+    ]
+  });
+
   // =========================================================================================== 2.º parcial · 3.er parcial 2020 y 2021 (un tema por examen)
   const PRESET = id => window.APC.presets.find(p => p.id === id);
   const G = window.GRAM;

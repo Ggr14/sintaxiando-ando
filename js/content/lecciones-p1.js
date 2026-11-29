@@ -74,6 +74,33 @@
   <li><strong>Estrella de Kleene</strong> L* = L⁰ ∪ L¹ ∪ L² ∪ … y <strong>estrella positiva</strong> L⁺ = L¹ ∪ L² ∪ …. Siempre vale L* = L⁺ ∪ {λ}; si λ ∈ L, las dos son iguales.</li>
   <li><strong>Inversa</strong>: las inversas de todas las palabras de L.</li>
   <li>Neutros y absorbentes: L·{λ} = L y L·∅ = ∅.</li>
+</ul>
+
+<h2>Propiedades de las operaciones</h2>
+<table><thead><tr><th>Operación</th><th>Asociativa</th><th>Conmutativa</th><th>Elemento neutro</th></tr></thead><tbody>
+<tr><td>Concatenación de palabras u·v</td><td>sí</td><td>no (en general u·v ≠ v·u)</td><td>λ</td></tr>
+<tr><td>Unión L₁ ∪ L₂</td><td>sí</td><td>sí</td><td>∅</td></tr>
+<tr><td>Intersección L₁ ∩ L₂</td><td>sí</td><td>sí</td><td>Σ*</td></tr>
+<tr><td>Diferencia L₁ − L₂</td><td>no</td><td>no</td><td>∅ (a derecha: L₁ − ∅ = L₁)</td></tr>
+<tr><td>Concatenación de lenguajes L₁·L₂</td><td>sí</td><td>no (en general L₁·L₂ ≠ L₂·L₁)</td><td>{λ}</td></tr>
+</tbody></table>
+<ul>
+  <li><strong>Potencia de una palabra</strong>: es una forma reducida de concatenar la palabra consigo misma. Por definición u⁰ = λ y u¹ = u. Con Σ = {0, 1}: 101² = 101101 y 1³ = 111.</li>
+  <li><strong>Longitud</strong>: |λ| = 0 y |u|ₐ es la cantidad de símbolos a que hay en u. Con Σ = dígitos: |00110| = 5 y |01001|₀ = 3.</li>
+  <li><strong>Inversa de una palabra</strong>: λ⁻¹ = λ y es <em>involutiva</em>, (u⁻¹)⁻¹ = u. Si u⁻¹ = u, la palabra es un <strong>palíndromo</strong>. Ejemplo: arroz⁻¹ = zorra, y «neuquén» o «dábale arroz a la zorra el abad» (sin espacios ni tildes) son palíndromos.</li>
+  <li><strong>Complemento</strong>: L̄ = Σ* − L, con ∅̄ = Σ* y Σ̄* = ∅. También es involutivo: (L̄)̄ = L.</li>
+  <li><strong>Potencia de un lenguaje</strong>: es el producto del lenguaje consigo mismo. Por definición L⁰ = {λ} y L¹ = L. Con L = {a, b}: L³ = {aaa, aab, aba, abb, baa, bab, bba, bbb}.</li>
+  <li><strong>Kleene</strong>: (L*)* = L*, ∅* = {λ} y {λ}* = {λ}. Con L = {aa, ab, ba, bb}, L* son todas las secuencias de a y b de longitud par, incluida λ. <strong>Estrella positiva</strong>: (L⁺)⁺ = L⁺, ∅⁺ = ∅ y {λ}⁺ = {λ}; la misma L⁺ son las secuencias de longitud par, sin λ.</li>
+  <li><strong>Inversa de un lenguaje</strong>: (L₁·L₂)⁻¹ = L₂⁻¹·L₁⁻¹ (se invierte el orden), (L⁻¹)⁻¹ = L y (L*)⁻¹ = (L⁻¹)*. Con L₁ = {ab, bb} y L₂ = {aa, ba}: L₁·L₂ = {abaa, abba, bbaa, bbba}, L₂⁻¹ = {aa, ab} y L₁⁻¹ = {ba, bb}.</li>
+</ul>
+
+<h2>Ejemplos de la teoría</h2>
+<ul>
+  <li><strong>Alfabetos</strong>: Σ = {a, b, c, d}; Letras = {a, b, …, z}; Binario = {0, 1}; Vocal = {a, e, i, o, u}; Español = {el, la, casa, perro, es, come, linda, …}.</li>
+  <li><strong>Palabras</strong>: sobre Σ = {a, b, c, d}, las palabras a, ab, abcd o aadd; sobre Binario, 011, 11011, 00 o 11; sobre Letras, casa, pieza o del.</li>
+  <li><strong>Lenguajes</strong>: L₁ = {a, b, aa, ab, ba, bb, abcd, aadd}, L₂ = {011, 11011, 00, 11}, L₃ = {casa, pieza, del, abc} y L₄ = {la casa es linda, el perro come alegremente}.</li>
+  <li><strong>Concatenación</strong>: con Vocal, ae·ou = aeou, iui·λ = iui y (ieu·aa)·u = ieu·(aa·u) = ieuaau.</li>
+  <li><strong>Operaciones</strong>: con L₁ = {λ, ba}, L₂ = {a, b, ab} y L₃ = {aa, ab}: L₁ ∪ L₂ = {λ, a, b, ab, ba} y L₂ ∪ L₃ = {a, b, aa, ab}. Con L₁ = {λ, a, ab}, L₂ = {a, b, ba} y L₃ = {a, b, ab}: L₁ − L₂ = {λ, ab}, L₂ − L₃ = {ba} y L₁ − L₃ = {λ}. Con L₁ = {λ, a, ab}, L₂ = {a, b, bb} y L₃ = {b, bb, aa}: L₁ ∩ L₂ = {a} y L₂ ∩ L₃ = {b, bb}.</li>
 </ul>`,
     quiz: [
       { vf: true, q: 'Es lo mismo el lenguaje vacío que el lenguaje que contiene solamente la palabra vacía.', a: false,

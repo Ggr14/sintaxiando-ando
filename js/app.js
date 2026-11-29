@@ -294,7 +294,7 @@
   // ---------- Trabajos prácticos ----------
   function tpCard(t) {
     const d = tpDone(t), n = t.problemas.length;
-    return '<a class="ej-card sec-' + t.sec + '" href="#/tp/' + t.id + '"><span class="ej-badge parcial">' + (t.etq || 'TP ' + t.n) + '</span>' + (d === n ? '<span class="badge ok ej-done">Completo</span>' : '') +
+    return '<a class="ej-card sec-tps" href="#/tp/' + t.id + '"><span class="ej-badge parcial">' + (t.etq || 'TP ' + t.n) + '</span>' + (d === n ? '<span class="badge ok ej-done">Completo</span>' : '') +
       '<h3>' + t.title + '</h3><p>' + t.sub + '</p><p class="muted">' + n + ' problemas · ' + t.problemas.filter(x => x.sol).length + ' resueltos paso a paso</p>' + bar(pct(d, n), 'Problemas hechos') + '</a>';
   }
   function tpsPage(p) {
@@ -405,7 +405,7 @@
       '<p class="row end"><button type="button" class="btn ghost" id="reset-btn">Borrar todo mi progreso</button></p>');
   }
 
-  const labTile = k => '<a class="tile lab-tile sec-' + LABS[k].sec + '" href="#/lab/' + k + '"><span class="over">' + SECS[LABS[k].sec].name + (LABS[k].d3 ? ' · <b class="tag3d">3D</b>' : '') + '</span><h3>' + LABS[k].title + '</h3><p>' + LABS[k].desc + '</p></a>';
+  const labTile = k => '<a class="tile lab-tile sec-simuladores" href="#/lab/' + k + '"><span class="over">' + SECS[LABS[k].sec].name + (LABS[k].d3 ? ' · <b class="tag3d">3D</b>' : '') + '</span><h3>' + LABS[k].title + '</h3><p>' + LABS[k].desc + '</p></a>';
   const editorHero = () => !LABS.editor ? '' : '<a class="lab-hero" href="#/lab/editor"><span class="over">Lo más completo · tipo JFLAP</span><h2>Entorno de autómatas</h2><p>Un lienzo único para dibujar, simular y convertir cualquier autómata de la materia: elegís el modelo, armás estados y transiciones y probás cadenas.</p>' +
     '<ul><li><b>Tres modelos:</b> autómatas finitos (AFD, AFND, AF-λ), autómatas de pila y máquinas de Turing (una o varias cintas).</li><li><b>Simulación paso a paso</b> con el camino recorrido, la pila o las cintas a la vista, y prueba de varias cadenas a la vez.</li><li><b>Análisis:</b> tipo de autómata, determinismo, estados inaccesibles y tabla de transición.</li><li><b>Conversiones:</b> AFND → AFD por subconjuntos, minimización, equivalencia, complemento, AF → ER y GR, ER → AF por Thompson, y AP desde una gramática.</li><li><b>Ejemplos de la cátedra</b> listos para cargar y modificar.</li></ul><span class="btn">Abrir el entorno</span></a>';
   function labsPage() {
@@ -699,7 +699,7 @@
   // ---------- Parciales teóricos de la cátedra (quizzes 1 a 44) ----------
   const qzRow = z => {
     const best = store.best[z.id];
-    return '<li class="lesson-row sec-' + z.sec + '"><span class="num">' + z.n + '</span><div class="lr-main"><a class="lr-title" href="#/quiz/' + z.id + '">' + z.short + '</a><p>' + SECS[z.sec].name + '</p><p class="lr-meta">' +
+    return '<li class="lesson-row sec-quizzes"><span class="num">' + z.n + '</span><div class="lr-main"><a class="lr-title" href="#/quiz/' + z.id + '">' + z.short + '</a><p>' + SECS[z.sec].name + '</p><p class="lr-meta">' +
       (best !== undefined ? '<span class="badge ' + (best >= 70 ? 'ok' : 'warn') + '">Mejor nota: ' + best + ' %</span>' : '<span class="badge">Sin hacer</span>') + '<span class="muted">' + z.quiz.length + ' preguntas</span></p></div><div class="lr-actions"><a class="btn" href="#/quiz/' + z.id + '">Hacer el parcial</a></div></li>';
   };
   function qzPage(p) {
@@ -756,6 +756,7 @@
       else if (r.name === 'biblio') html = page('Bibliografía', 'De dónde sale cada cosa', 'El material de la cátedra, los libros del programa y qué leer para cada unidad.', '<div class="prose wide">' + (NEW.pages.biblio || '') + '</div>');
       else html = notFound();
     }
+    if (r.name === 'quiz') sec = 'quizzes'; else if (r.name === 'tp' || r.name === 'tps') sec = 'tps'; else if (r.name === 'lab' || r.name === 'labs') sec = 'simuladores';
     document.body.dataset.sec = sec;
     main.innerHTML = html;
     window.mountLabs(main);

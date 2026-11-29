@@ -96,7 +96,7 @@
           }).join('') + '</ol></div>';
       }
       h += sideTps(p, r, cur) + sideExs(p, r, cur);
-      h += link('#/quiz/sim-' + p, '<span class="si">✎</span>Simulacro ' + (p === 'fin' ? 'del final' : 'del ' + P.short)) + '</div>';
+      h += link('#/quiz/sim-' + p, '<span class="si">✎</span>Simulacro del ' + P.short + ' [parte teórica]') + '</div>';
     }
     const nf = Object.keys(store.fail).filter(q => qById[q]).length;
     h += '<div class="side-h">Herramientas</div>' +
@@ -193,7 +193,7 @@
       P.secs.map(s => '<section class="sec-' + s + ' parc-sec"><h2 class="sub"><span class="glyph-inline" aria-hidden="true">' + SECS[s].glyph + '</span> <a href="#/' + s + '">' + SECS[s].name + '</a> <small class="muted">' + SECS[s].long + '</small></h2><ol class="lesson-list">' + ofSec(s).map(lessonRow).join('') + '</ol></section>').join('') +
       (ts.length ? '<section class="sec-tps parc-sec"><h2 class="sub"><span class="glyph-inline" aria-hidden="true">✎</span> <a href="#/tps/' + p + '">TP y laboratorios</a></h2><div class="ej-grid">' + ts.map(tpCard).join('') + '</div></section>' : '') +
       (xs.length ? '<section class="sec-examenes parc-sec"><h2 class="sub"><span class="glyph-inline" aria-hidden="true">✓</span> <a href="#/examenes/' + p + '">' + ('Prácticos resueltos') + '</a></h2><div class="ej-grid">' + xs.map(exCard).join('') + '</div></section>' : '') +
-      '<div class="row end"><a class="btn" href="#/quiz/sim-' + p + '">Simulacro ' + (p === 'fin' ? 'del final' : 'del ' + P.short) + ' (20 preguntas)</a>' + (st.fail ? '<a class="btn ghost" href="#/quiz/repaso-' + p + '">Repasar las ' + st.fail + ' falladas</a>' : '') + '</div>';
+      '<div class="row end"><a class="btn" href="#/quiz/sim-' + p + '">Simulacro del ' + P.short + ' [parte teórica] (20 preguntas)</a>' + (st.fail ? '<a class="btn ghost" href="#/quiz/repaso-' + p + '">Repasar las ' + st.fail + ' falladas</a>' : '') + '</div>';
   }
   function section(sec) {
     const S = SECS[sec], st = stats(ofSec(sec)), P = PARC[S.p];
@@ -222,7 +222,7 @@
       '</div><aside class="toc" aria-label="En esta lección"></aside></div>' +
       '<footer class="lesson-foot"><label class="chk big"><input type="checkbox" id="read-chk"' + (store.read[id] ? ' checked' : '') + '> Marcar la lección como leída</label>' +
       ((l.quiz || []).length ? '<a class="btn" href="#/quiz/' + id + '">Hacer el parcial (' + l.quiz.length + ' preguntas)</a>' : '') + '</footer>' +
-      '<nav class="pager">' + (prev ? '<a href="#/leccion/' + prev.id + '">← ' + prev.title + '</a>' : '<span></span>') + (next ? '<a href="#/leccion/' + next.id + '">' + next.title + ' →</a>' : '<a href="#/quiz/sim-' + SECS[l.sec].p + '">Simulacro →</a>') + '</nav></article>';
+      '<nav class="pager">' + (prev ? '<a href="#/leccion/' + prev.id + '">← ' + prev.title + '</a>' : '<span></span>') + (next ? '<a href="#/leccion/' + next.id + '">' + next.title + ' →</a>' : '<a href="#/quiz/sim-' + SECS[l.sec].p + '">Simulacro [parte teórica] →</a>') + '</nav></article>';
   }
 
   // ---------- Trabajos prácticos ----------
@@ -332,8 +332,8 @@
     }).join('') + '</ol><a class="btn ghost" href="#/quiz/sim-' + s + '">Simulacro de ' + SECS[s].name + '</a></section>';
     return page('Práctica', 'Parciales', 'Afirmaciones verdaderas o falsas y preguntas de opción múltiple, como en el parcial. Si marcás falso tenés que justificar, y la explicación aparece debajo de la misma pregunta. Cada pregunta que fallás vuelve a aparecer al final y queda en el repaso.',
       '<div class="tiles"><a class="tile strong" href="#/quiz/repaso"><h3>Repaso de lo fallado</h3><p>' + (nf ? nf + (nf === 1 ? ' pregunta pendiente.' : ' preguntas pendientes.') + ' Sale de la lista la que respondés bien al primer intento.' : 'No tenés preguntas pendientes. Cuando falles alguna, aparece acá.') + '</p></a>' +
-      '<a class="tile sec-regulares" href="#/quiz/sim-p1"><h3>Simulacro del 1.er parcial</h3><p>20 preguntas al azar de lenguajes, compilación, ER y autómatas.</p></a>' +
-      '<a class="tile sec-gic" href="#/quiz/sim-p2"><h3>Simulacro del 2.º parcial</h3><p>20 preguntas de GIC, autómatas con pila y máquina de Turing.</p></a>' +
+      '<a class="tile sec-regulares" href="#/quiz/sim-p1"><h3>Simulacro del 1.er parcial [parte teórica]</h3><p>20 preguntas al azar de lenguajes, compilación, ER y autómatas.</p></a>' +
+      '<a class="tile sec-gic" href="#/quiz/sim-p2"><h3>Simulacro del 2.º parcial [parte teórica]</h3><p>20 preguntas de GIC, autómatas con pila y máquina de Turing.</p></a>' +
       '<a class="tile" href="#/quiz/final"><h3>Simulacro general</h3><p>25 preguntas de toda la materia.</p></a></div>' +
       Object.keys(PARC).map(p => '<h2 class="sub">' + PARC[p].name + '</h2><div class="prac-grid">' + PARC[p].secs.map(secBlock).join('') + '</div>').join('') +
       '<p class="row end"><button type="button" class="btn ghost" id="reset-btn">Borrar todo mi progreso</button></p>');
@@ -497,7 +497,7 @@
         '<p class="tip">' + tip + '</p>' +
         (pend.length ? '<p class="lbl">Por leer</p><ol class="plan-list">' + pend.map(l => '<li class="sec-' + l.sec + '"><span class="dot"></span><a href="#/leccion/' + l.id + '">' + l.title + '</a></li>').join('') + '</ol>' : '') +
         (weak.length ? '<p class="lbl">Parciales por debajo del 70 %</p><ol class="plan-list">' + weak.map(l => '<li class="sec-' + l.sec + '"><span class="dot"></span><a href="#/quiz/' + l.id + '">' + l.title + '</a> <span class="badge warn">' + store.best[l.id] + ' %</span></li>').join('') + '</ol>' : '') +
-        '<div class="row"><a class="btn" href="#/quiz/sim-' + p + '">Simulacro</a><a class="btn ghost" href="#/examenes/' + p + '">Exámenes</a><a class="btn ghost" href="#/tarjetas/' + p + '">Tarjetas</a></div></section>';
+        '<div class="row"><a class="btn" href="#/quiz/sim-' + p + '">Simulacro [parte teórica]</a><a class="btn ghost" href="#/examenes/' + p + '">Exámenes</a><a class="btn ghost" href="#/tarjetas/' + p + '">Tarjetas</a></div></section>';
     };
     return page('Herramientas', 'Plan de estudio', 'Cargá la fecha de cada parcial y del final, y la guía te dice cuánto te falta y qué conviene repasar. Todo queda guardado en este navegador.',
       '<div class="parc-grid two">' + block('p1') + block('p2') + '</div>');
@@ -514,7 +514,7 @@
     let pool, title, sec = '', back = '#/practica', keep = true;
     if (byId[id]) { pool = allQ([byId[id]]); title = byId[id].title; sec = byId[id].sec; back = '#/leccion/' + id; }
     else if (/^sim-/.test(id) && SECS[id.slice(4)]) { sec = id.slice(4); pool = shuffle(allQ(ofSec(sec))).slice(0, 15); title = 'Simulacro de ' + SECS[sec].name; back = '#/' + sec; }
-    else if (/^sim-/.test(id) && PARC[id.slice(4)]) { const p = id.slice(4); pool = shuffle(allQ(ofParc(p))).slice(0, 20); title = 'Simulacro del ' + PARC[p].short; back = '#/' + p; sec = PARC[p].secs[0]; }
+    else if (/^sim-/.test(id) && PARC[id.slice(4)]) { const p = id.slice(4); pool = shuffle(allQ(ofParc(p))).slice(0, 20); title = 'Simulacro del ' + PARC[p].short + ' [parte teórica]'; back = '#/' + p; sec = PARC[p].secs[0]; }
     else if (id === 'final') { pool = shuffle(allQ(lessons)).slice(0, 25); title = 'Simulacro general'; }
     else if (/^repaso/.test(id)) {
       const f = id.split('-')[1] || '';

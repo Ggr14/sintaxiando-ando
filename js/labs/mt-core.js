@@ -68,6 +68,7 @@
       const t0 = P + 't0', t1 = P + 't1', nonF = all.filter(s => !ps.fFrom.includes(s));
       if (ps.tail === 'zero') { loop(t0, nonF, 'D'); done(t0, BL); }
       else if (ps.tail === 'one') { loop(t0, nonF, 'D'); ps.fFrom.forEach(s => add(t0, s, t1, s, 'D')); loop(t1, nonF, 'D'); done(t1, BL); }
+      else if (ps.tail === 'two') { const t2 = P + 't2'; loop(t0, nonF, 'D'); ps.fFrom.forEach(s => add(t0, s, t1, s, 'D')); loop(t1, nonF, 'D'); ps.fFrom.forEach(s => add(t1, s, t2, s, 'D')); loop(t2, nonF, 'D'); done(t2, BL); }
       else if (ps.tail === 'atLeastOne' || ps.tail === 'neq') { loop(t0, nonF, 'D'); ps.fFrom.forEach(s => done(t0, s)); }
       else { loop(t0, all, 'D'); done(t0, BL); }
     });

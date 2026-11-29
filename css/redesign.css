@@ -1,13 +1,13 @@
 /* ==========================================================================
-   Rediseño: Bricolage Grotesque, cinco colores con significado, barra numerada,
+   Rediseño: Manrope, cinco colores con significado, barra numerada,
    unidades en filas, plan en línea de tiempo e inicio por derivación.
    Se escribe primero para móvil; los @media (min-width) agrandan.
    Colores: teoría · práctica resuelta · quizzes · TP y labs · simuladores.
    ========================================================================== */
 :root {
   --teo: #2f5fd0; --pra: #94650a; --qz: #c0443f; --tp: #187a6c; --sim: #6a49cf; --on-c: #ffffff;
-  --serif: 'Bricolage Grotesque', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --sans: 'Bricolage Grotesque', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --serif: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --sans: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --brand: var(--teo); --on-brand: var(--on-c);
   --bar-h: 56px; --bnav-h: 60px;
 }

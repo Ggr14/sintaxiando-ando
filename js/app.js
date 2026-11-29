@@ -406,15 +406,27 @@
   }
 
   const labTile = k => '<a class="tile lab-tile sec-simuladores" href="#/lab/' + k + '"><span class="over">' + SECS[LABS[k].sec].name + (LABS[k].d3 ? ' · <b class="tag3d">3D</b>' : '') + '</span><h3>' + LABS[k].title + '</h3><p>' + LABS[k].desc + '</p></a>';
-  const editorHero = () => !LABS.editor ? '' : '<a class="lab-hero" href="#/lab/editor"><span class="over">Lo más completo · tipo JFLAP</span><h2>Entorno de autómatas</h2><p>Un lienzo único para dibujar, simular y convertir cualquier autómata de la materia: elegís el modelo, armás estados y transiciones y probás cadenas.</p>' +
-    '<ul><li><b>Tres modelos:</b> autómatas finitos (AFD, AFND, AF-λ), autómatas de pila y máquinas de Turing (una o varias cintas).</li><li><b>Simulación paso a paso</b> con el camino recorrido, la pila o las cintas a la vista, y prueba de varias cadenas a la vez.</li><li><b>Análisis:</b> tipo de autómata, determinismo, estados inaccesibles y tabla de transición.</li><li><b>Conversiones:</b> AFND → AFD por subconjuntos, minimización, equivalencia, complemento, AF → ER y GR, ER → AF por Thompson, y AP desde una gramática.</li><li><b>Ejemplos de la cátedra</b> listos para cargar y modificar.</li></ul><span class="btn">Abrir el entorno</span></a>';
+  // Dibujos chicos de cada simulador para la pantalla de simuladores
+  const LILL = {
+    editor: '<svg viewBox="0 0 150 80" aria-hidden="true"><circle class="hl" cx="28" cy="46" r="13"/><circle cx="82" cy="30" r="13"/><circle cx="124" cy="52" r="13"/><circle cx="124" cy="52" r="9"/><path class="a" d="M41 42l28-8M95 34l20 12M10 46h5"/><path class="a pen" d="M112 12l14 14-20 6 6-20z"/></svg>',
+    chomsky: '<svg viewBox="0 0 150 80" aria-hidden="true"><circle cx="75" cy="14" r="10" class="hl"/><circle cx="35" cy="48" r="10"/><circle cx="75" cy="48" r="10"/><circle cx="115" cy="48" r="10"/><path class="a" d="M70 22L40 40M75 24v14M80 22l30 18"/><text x="75" y="17">S</text><text x="35" y="51">a</text><text x="75" y="51">S</text><text x="115" y="51">b</text></svg>',
+    er: '<svg viewBox="0 0 150 80" aria-hidden="true"><rect class="o" x="6" y="22" width="138" height="36" rx="18"/><text x="75" y="45" class="mono">(a+b)*.c</text></svg>',
+    afd: '<svg viewBox="0 0 150 80" aria-hidden="true"><circle cx="22" cy="40" r="13" class="hl"/><circle cx="75" cy="40" r="13"/><circle cx="128" cy="40" r="13"/><circle cx="128" cy="40" r="9"/><path class="a" d="M0 40h9M35 40h27M88 40h27"/><text x="49" y="34">a</text><text x="102" y="34">b</text></svg>',
+    ascensor: '<svg viewBox="0 0 150 80" aria-hidden="true"><rect class="o" x="52" y="4" width="46" height="72" rx="4"/><path class="a" d="M52 22h46M52 40h46M52 58h46"/><rect class="f" x="58" y="44" width="34" height="13" rx="3"/><text x="30" y="14">4</text><text x="30" y="32">3</text><text x="30" y="50">2</text><text x="30" y="68">1</text></svg>',
+    gramatica: '<svg viewBox="0 0 150 80" aria-hidden="true"><text x="12" y="26" class="l">S → aSb | λ</text><text x="12" y="46" class="l s">⇒ FNC · FNG</text><path class="a dash" d="M12 58h120"/></svg>',
+    ap: '<svg viewBox="0 0 150 80" aria-hidden="true"><circle cx="30" cy="40" r="14" class="hl"/><circle cx="85" cy="40" r="14"/><path class="a" d="M44 40h27"/><rect class="o" x="112" y="6" width="26" height="68" rx="4"/><rect class="f" x="116" y="50" width="18" height="10" rx="2"/><rect class="f" x="116" y="38" width="18" height="10" rx="2" opacity=".6"/><rect class="f" x="116" y="26" width="18" height="10" rx="2" opacity=".3"/></svg>',
+    mt: '<svg viewBox="0 0 150 80" aria-hidden="true"><rect class="o" x="6" y="40" width="22" height="24" rx="3"/><rect class="o" x="30" y="40" width="22" height="24" rx="3"/><rect class="hl" x="54" y="40" width="22" height="24" rx="3"/><rect class="o" x="78" y="40" width="22" height="24" rx="3"/><rect class="o" x="102" y="40" width="22" height="24" rx="3"/><path class="a pen" d="M65 8v22M58 22l7 8 7-8"/><text x="17" y="57">a</text><text x="41" y="57">b</text><text x="65" y="57">a</text><text x="89" y="57">_</text></svg>'
+  };
+  const labRow = k => '<a class="lab-row" href="#/lab/' + k + '"><div class="il">' + (LILL[k] || '') + '</div><div class="lr-t"><h3>' + LABS[k].title + (LABS[k].d3 ? ' <b class="tag3d">3D</b>' : '') + '</h3><p>' + LABS[k].desc + '</p><span class="tag">' + SECS[LABS[k].sec].name + '</span></div><span class="lr-go">Probar<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>';
+  const editorHero = () => !LABS.editor ? '' : '<a class="lab-hero" href="#/lab/editor"><div class="lh-t"><span class="over">Lo más completo · tipo JFLAP</span><h2>Entorno de autómatas</h2><p>Un lienzo único para dibujar, simular y convertir cualquier autómata de la materia: elegís el modelo, armás estados y transiciones y probás cadenas.</p>' +
+    '<ul><li><b>Tres modelos:</b> autómatas finitos (AFD, AFND, AF-λ), autómatas de pila y máquinas de Turing (una o varias cintas).</li><li><b>Simulación paso a paso</b> con el camino recorrido, la pila o las cintas a la vista, y prueba de varias cadenas a la vez.</li><li><b>Análisis:</b> tipo de autómata, determinismo, estados inaccesibles y tabla de transición.</li><li><b>Conversiones:</b> AFND → AFD por subconjuntos, minimización, equivalencia, complemento, AF → ER y GR, ER → AF por Thompson, y AP desde una gramática.</li><li><b>Ejemplos de la cátedra</b> listos para cargar y modificar.</li></ul><span class="btn">Abrir el entorno</span></div><div class="il lh-il">' + LILL.editor + '</div></a>';
   function labsPage() {
     return page('Simuladores', 'Para tocar y ver qué pasa', 'Cada ley de la materia en un simulador: cambiá los datos, mirá el movimiento y compará con lo que da la cuenta. Los marcados 3D se giran arrastrando y se acercan con la rueda del mouse.',
       editorHero() +
-      Object.keys(PARC).map(p => '<h2 class="sub">' + PARC[p].name + '</h2>' + PARC[p].secs.map(s => {
-        const ks = Object.keys(LABS).filter(k => !LABS[k].hidden && LABS[k].sec === s && k !== 'editor');
-        return ks.length ? '<h3 class="sub3 sec-' + s + '"><span class="dot"></span>' + SECS[s].name + '</h3><div class="tiles">' + ks.map(labTile).join('') + '</div>' : '';
-      }).join('')).join(''));
+      Object.keys(PARC).map(p => {
+        const ks = Object.keys(LABS).filter(k => !LABS[k].hidden && k !== 'editor' && PARC[p].secs.indexOf(LABS[k].sec) >= 0);
+        return ks.length ? '<h2 class="sub">' + PARC[p].name + '</h2><div class="lab-rows">' + ks.map(labRow).join('') + '</div>' : '';
+      }).join(''));
   }
   function labPage(id) {
     if (!LABS[id] || LABS[id].hidden) return notFound();

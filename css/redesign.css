@@ -383,3 +383,7 @@ body[data-sec] .lk { color: var(--accent); }
 .enun-parts { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; }
 .enun-parts li { display: grid; grid-template-columns: 1.6em 1fr; gap: 6px; align-items: baseline; }
 .enun-parts li::before { content: attr(data-l) ")"; font-weight: 800; color: var(--accent, var(--teo)); }
+
+/* Botones de fila: uno solo ocupa todo el ancho; el texto no se parte */
+.lr-actions .btn { white-space: nowrap; justify-content: center; text-align: center; }
+.lr-actions .btn:only-child { grid-column: 1 / -1; }

@@ -562,6 +562,9 @@
   }
 
   // ---------- Plan de estudio ----------
+  function ring(v, n, label, c) {
+    return '<figure class="rg rg-' + c + '"><div class="rg-d" role="progressbar" aria-valuenow="' + v + '" aria-valuemin="0" aria-valuemax="' + n + '" aria-label="' + label + '" style="--p:' + pct(v, n) + '"><b>' + v + '<small>de ' + n + '</small></b></div><figcaption>' + label + '</figcaption></figure>';
+  }
   function plan() {
     const stop = p => {
       const P = PARC[p], ls = ofParc(p), st = stats(ls), n = daysTo(store.dates[p]);
@@ -576,8 +579,7 @@
       return '<section class="ptl-stop parc-' + p + '"><span class="ptl-node" aria-hidden="true"></span><div class="ptl-head"><h2>' + P.name + '</h2>' + countdown(p) + '</div>' +
         '<label class="plan-date">Fecha del parcial <input type="date" data-p="' + p + '" value="' + (store.dates[p] || '') + '"></label>' +
         '<p class="tip">' + tip + '</p>' +
-        '<div class="ptl-prog"><span>' + st.read + ' de ' + st.lessons + ' lecciones leídas</span>' + bar(pct(st.read, st.lessons), 'Lecciones leídas') + '</div>' +
-        (ts.length ? '<div class="ptl-prog t-tp"><span>' + ts.reduce((a, t) => a + tpDone(t), 0) + ' de ' + ts.reduce((a, t) => a + t.problemas.length, 0) + ' problemas de TP hechos</span>' + bar(pct(ts.reduce((a, t) => a + tpDone(t), 0), ts.reduce((a, t) => a + t.problemas.length, 0)), 'Problemas de TP hechos') + '</div>' : '') +
+        '<div class="ptl-rings">' + ring(st.read, st.lessons, 'lecciones leídas', 'teo') + (ts.length ? ring(ts.reduce((a, t) => a + tpDone(t), 0), ts.reduce((a, t) => a + t.problemas.length, 0), 'problemas de TP', 'tp') : '') + '</div>' +
         (pend.length ? '<p class="lbl">Por leer</p><ol class="plan-list">' + pend.map(l => '<li class="sec-' + l.sec + '"><span class="dot"></span><a href="#/leccion/' + l.id + '">' + l.title + '</a></li>').join('') + '</ol>' : '') +
         (weak.length ? '<p class="lbl">Parciales por debajo del 70 %</p><ol class="plan-list">' + weak.map(l => '<li class="sec-' + l.sec + '"><span class="dot"></span><a href="#/quiz/' + l.id + '">' + l.title + '</a> <span class="badge warn">' + store.best[l.id] + ' %</span></li>').join('') + '</ol>' : '') +
         '<div class="row"><a class="btn" href="#/quiz/sim-' + p + '">Simulacro [parte teórica]</a><a class="btn ghost" href="#/examenes/' + p + '">Exámenes</a><a class="btn ghost" href="#/tarjetas/' + p + '">Tarjetas</a></div></section>';

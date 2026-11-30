@@ -360,3 +360,12 @@ body[data-sec] .lk { color: var(--accent); }
 .resume-e a i svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .resume-e a:hover i { transform: translateX(5px); }
 @media (min-width: 980px) { .hero-e.cartel { margin: 0 -32px; padding: 10px 32px 6px; } }
+
+/* Plan: progreso en anillos */
+.ptl-rings { display: flex; gap: 28px; flex-wrap: wrap; margin: 14px 0; }
+.rg { margin: 0; display: grid; gap: 8px; justify-items: center; text-align: center; font-size: .85rem; color: var(--ink-2); }
+.rg-d { --p: 0; width: 104px; height: 104px; border-radius: 50%; display: grid; place-items: center; position: relative; background: conic-gradient(var(--c) calc(var(--p) * 1%), var(--line) 0); }
+.rg-d::before { content: ""; position: absolute; inset: 12px; border-radius: 50%; background: var(--bg); }
+.rg-d b { position: relative; font-size: 1.5rem; font-weight: 800; line-height: 1.1; color: var(--ink); }
+.rg-d small { display: block; font-size: .75rem; font-weight: 600; color: var(--ink-2); }
+.rg-teo { --c: var(--teo); } .rg-tp { --c: var(--tp); }

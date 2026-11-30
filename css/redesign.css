@@ -378,3 +378,8 @@ body[data-sec] .lk { color: var(--accent); }
 .repaso-bar.has b { color: var(--warn); }
 .repaso-bar i { width: 20px; height: 20px; flex: none; color: var(--ink-2); }
 .repaso-bar:hover b { text-decoration: underline; }
+
+/* Apartados a), b), c)… del enunciado en lista */
+.enun-parts { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; }
+.enun-parts li { display: grid; grid-template-columns: 1.6em 1fr; gap: 6px; align-items: baseline; }
+.enun-parts li::before { content: attr(data-l) ")"; font-weight: 800; color: var(--accent, var(--teo)); }

@@ -297,6 +297,26 @@
     return '<a class="ej-card sec-tps" href="#/tp/' + t.id + '"><span class="ej-badge parcial">' + (t.etq || 'TP ' + t.n) + '</span>' + (d === n ? '<span class="badge ok ej-done">Completo</span>' : '') +
       '<h3>' + t.title + '</h3><p>' + t.sub + '</p><p class="muted">' + n + ' problemas · ' + t.problemas.filter(x => x.sol).length + ' resueltos paso a paso</p>' + bar(pct(d, n), 'Problemas hechos') + '</a>';
   }
+  // Separa los apartados a), b), c)… de un enunciado en una lista (cuando vienen corridos en un solo párrafo)
+  function fmtEnun(html) {
+    const split = inner => {
+      const re = /(^|[\s>])([a-h])\) /g, hits = [];
+      let m;
+      while ((m = re.exec(inner))) hits.push({ l: m[2], at: m.index + m[1].length, end: re.lastIndex });
+      let k = 0;
+      while (k < hits.length && hits[k].l === String.fromCharCode(97 + k)) k++;
+      if (k < 2) return null;
+      const intro = inner.slice(0, hits[0].at).replace(/\s+$/, '');
+      const items = hits.slice(0, k).map((h, i) => {
+        let t = inner.slice(h.end, i + 1 < k ? hits[i + 1].at : inner.length).trim();
+        if (i + 1 < k) t = t.replace(/\s*[·;.]\s*$/, '');
+        return '<li data-l="' + h.l + '">' + t + '</li>';
+      });
+      return (intro ? '<p>' + intro + '</p>' : '') + '<ol class="enun-parts">' + items.join('') + '</ol>';
+    };
+    if (/<p[ >]/.test(html)) return html.replace(/<p>([\s\S]*?)<\/p>/g, (all, inner) => split(inner) || all);
+    return split(html) || html;
+  }
   function tpsPage(p) {
     const ps = PARC[p] ? [p] : Object.keys(PARC);
     return (PARC[p] ? '<nav class="crumbs"><a href="#/' + p + '">' + PARC[p].name + '</a> / Trabajos prácticos</nav>' : '') +
@@ -306,7 +326,7 @@
   function probBlock(t, pr, i) {
     const key = t.id + ':' + i;
     return '<section class="prob' + (store.tp[key] ? ' done' : '') + '" id="p' + (i + 1) + '"><h2><span class="pn">' + (pr.n || i + 1) + '</span>' + (pr.titulo || 'Problema ' + (pr.n || i + 1)) + (pr.sol ? ' <em class="tag-p">paso a paso</em>' : '') + '</h2>' +
-      '<div class="enun">' + pr.enun + '</div>' +
+      '<div class="enun">' + fmtEnun(pr.enun) + '</div>' +
       (pr.lab ? '<details class="prob-lab"><summary>⚛ Probalo en el simulador</summary>' + NEW.lab(pr.lab, pr.labArg) + '</details>' : '') +
       '<div class="prob-acts">' + (pr.resp ? '<button type="button" class="btn ghost sm" data-show="r' + i + '">Ver respuesta</button>' : '') + (pr.sol ? '<button type="button" class="btn sm" data-show="s' + i + '">Ver resolución</button>' : '') +
       '<label class="chk"><input type="checkbox" data-tpchk="' + key + '"' + (store.tp[key] ? ' checked' : '') + '> Lo hice</label></div>' +
@@ -345,7 +365,7 @@
     return '<article class="lesson examen sec-examenes"><nav class="crumbs"><a href="#/' + e.parc + '">' + PARC[e.parc].name + '</a> / <a href="#/examenes/' + e.parc + '">' + 'Prácticos' + '</a> / ' + esc(e.short || e.title) + '</nav>' +
       '<header class="page-head"><span class="ej-badge parcial">' + EX_TIPO[e.tipo] + '</span><h1>' + e.title + '</h1><p class="lead">' + (e.sub || '') + '</p><p class="ej-cs">' + (e.temas || []).map(c => '<span>' + c + '</span>').join('') + '</p>' + (e.nota ? '<p class="muted">' + e.nota + '</p>' : '') + '</header>' +
       '<div class="lesson-grid"><div class="prose">' +
-      e.problemas.map((pr, k) => '<section class="prob" id="p' + (k + 1) + '"><h2><span class="pn">' + (k + 1) + '</span>' + (pr.titulo || 'Problema ' + (k + 1)) + (pr.pts ? ' <small class="muted">(' + pr.pts + ')</small>' : '') + '</h2><div class="ej-enun parcial"><div class="ej-enun-tag">Enunciado</div>' + pr.enun + '</div>' +
+      e.problemas.map((pr, k) => '<section class="prob" id="p' + (k + 1) + '"><h2><span class="pn">' + (k + 1) + '</span>' + (pr.titulo || 'Problema ' + (k + 1)) + (pr.pts ? ' <small class="muted">(' + pr.pts + ')</small>' : '') + '</h2><div class="ej-enun parcial"><div class="ej-enun-tag">Enunciado</div>' + fmtEnun(pr.enun) + '</div>' +
         (pr.lab ? '<details class="prob-lab"><summary>⚛ Probalo en el simulador</summary>' + NEW.lab(pr.lab, pr.labArg) + '</details>' : '') +
         '<div class="prob-acts">' + (pr.resp ? '<button type="button" class="btn ghost sm" data-show="r' + k + '">Ver resultados</button>' : '') + '<button type="button" class="btn sm" data-show="s' + k + '">Ver resolución</button></div>' +
         (pr.resp ? '<div class="prob-resp" id="r' + k + '" hidden>' + pr.resp + '</div>' : '') + '<div class="prob-sol" id="s' + k + '" hidden>' + pr.sol + '</div></section>').join('') +
